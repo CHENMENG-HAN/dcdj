@@ -4,7 +4,7 @@ import { isQueued, queuedKeys, trackKey } from './trackKey.ts'
 
 describe('trackKey', () => {
   it('gives every URL form of one YouTube video the same key', () => {
-    const id = 'dQw4w9WgXcQ'
+    const id = 'testvideo01'
     const forms = [
       `https://www.youtube.com/watch?v=${id}`,
       `https://youtube.com/watch?v=${id}&t=42s`,

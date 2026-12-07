@@ -125,10 +125,10 @@ describe('playlist mode', () => {
     const addTracks = vi.spyOn(api, 'addPlaylistTracks').mockResolvedValue(filed())
     const s = setup()
     await s.user.click(s.input)
-    await s.user.paste('https://youtu.be/dQw4w9WgXcQ')
+    await s.user.paste('https://youtu.be/testvideo01')
     const card = screen.getByRole('region', { name: '加入歌單' })
     await s.user.click(within(card).getByRole('button', { name: /加入歌單/ }))
-    await waitFor(() => expect(addTracks).toHaveBeenCalledExactlyOnceWith('7', { url: 'https://youtu.be/dQw4w9WgXcQ' }))
+    await waitFor(() => expect(addTracks).toHaveBeenCalledExactlyOnceWith('7', { url: 'https://youtu.be/testvideo01' }))
     expect(s.add).not.toHaveBeenCalled()
   })
 

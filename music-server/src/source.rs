@@ -432,14 +432,14 @@ mod tests {
 
     #[test]
     fn parses_search_lines_and_builds_youtube_thumbnails() {
-        let out = br#"{"id":"7t3GuI_9YFw","title":"Horimiya OP","url":"https://www.youtube.com/watch?v=7t3GuI_9YFw","duration":288.0,"channel":"Anime","ie_key":"Youtube","thumbnails":[{"url":"https://evil.example/x.jpg","width":500}]}
+        let out = br#"{"id":"test_video2","title":"Test Song","url":"https://www.youtube.com/watch?v=test_video2","duration":288.0,"channel":"Anime","ie_key":"Youtube","thumbnails":[{"url":"https://evil.example/x.jpg","width":500}]}
 {"id":"abcdef12345","title":"No channel","duration":null,"uploader":"Someone","ie_key":"Youtube"}
 "#;
         let hits = parse_search_output(out, LIMIT);
         assert_eq!(hits.len(), 2);
-        assert_eq!(hits[0].title, "Horimiya OP");
+        assert_eq!(hits[0].title, "Test Song");
         assert_eq!(hits[0].duration_ms, 288_000);
-        assert_eq!(hits[0].thumbnail_url.as_deref(), Some("https://i.ytimg.com/vi/7t3GuI_9YFw/mqdefault.jpg"));
+        assert_eq!(hits[0].thumbnail_url.as_deref(), Some("https://i.ytimg.com/vi/test_video2/mqdefault.jpg"));
         // Missing url falls back to the watch URL; missing channel falls back to uploader; unknown duration is 0.
         assert_eq!(hits[1].url, "https://www.youtube.com/watch?v=abcdef12345");
         assert_eq!(hits[1].channel, "Someone");
@@ -482,14 +482,14 @@ not json at all
 
     #[test]
     fn extracts_youtube_video_ids() {
-        let id = Some("dQw4w9WgXcQ".to_string());
+        let id = Some("testvideo01".to_string());
         for u in [
-            "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-            "https://youtube.com/watch?list=RDx&v=dQw4w9WgXcQ&t=5",
-            "https://m.youtube.com/watch?v=dQw4w9WgXcQ",
-            "https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDAMVMdQw4w9WgXcQ",
-            "https://youtu.be/dQw4w9WgXcQ?si=abc",
-            "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+            "https://www.youtube.com/watch?v=testvideo01",
+            "https://youtube.com/watch?list=RDx&v=testvideo01&t=5",
+            "https://m.youtube.com/watch?v=testvideo01",
+            "https://music.youtube.com/watch?v=testvideo01&list=RDAMVMtestvideo01",
+            "https://youtu.be/testvideo01?si=abc",
+            "https://www.youtube.com/shorts/testvideo01",
         ] {
             assert_eq!(youtube_video_id(u), id, "{u}");
         }
@@ -502,8 +502,8 @@ not json at all
             "https://www.youtube.com/playlist?list=PL123",
             "https://www.youtube.com/watch?v=short",
             "https://www.youtube.com/watch",
-            "https://example.com/watch?v=dQw4w9WgXcQ",
-            "https://notyoutube.com/watch?v=dQw4w9WgXcQ",
+            "https://example.com/watch?v=testvideo01",
+            "https://notyoutube.com/watch?v=testvideo01",
             "lofi hip hop",
             "",
         ] {
@@ -674,7 +674,7 @@ not json at all
             max_track_duration: LIMIT,
         });
         let source = super::Source::new(1, limits, vec![], Default::default(), "ffmpeg".into());
-        let url = "https://www.youtube.com/watch?v=YJfHuATJYsQ";
+        let url = "https://www.youtube.com/watch?v=testvideo03";
         let info = super::InfoJson::new(br#"{"title":"Test"}"#);
         source.keep_info(url, info.clone());
         source.cache.lock().unwrap().insert(
@@ -1832,7 +1832,7 @@ pub fn ffmpeg_args(offset_ms: u64, opts: OpenOpts) -> Vec<String> {
 }
 
 /// Manual latency measurement, needs yt-dlp and network:
-/// `cargo test latency -- --ignored --nocapture` (override the URL with `LATENCY_URL`).
+/// `LATENCY_URL=<a video you may stream> cargo test latency -- --ignored --nocapture`.
 #[cfg(test)]
 mod latency {
     use std::io::Read;
@@ -1854,7 +1854,7 @@ mod latency {
     #[tokio::test]
     #[ignore = "needs yt-dlp and network"]
     async fn open_with_and_without_stored_info() {
-        let url = std::env::var("LATENCY_URL").unwrap_or_else(|_| "https://www.youtube.com/watch?v=jNQXAC9IVRw".into());
+        let url = std::env::var("LATENCY_URL").expect("set LATENCY_URL to the video to measure");
         let limits = crate::config::Limits {
             max_queue: 500,
             max_playlist_tracks: 100,

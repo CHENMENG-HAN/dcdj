@@ -5,21 +5,21 @@ const kind = (s: string) => detectUrl(s)?.kind
 
 describe('detectUrl', () => {
   it.each([
-    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-    'https://youtube.com/watch?v=dQw4w9WgXcQ&t=42s',
-    'https://m.youtube.com/watch?v=dQw4w9WgXcQ',
-    'https://music.youtube.com/watch?v=dQw4w9WgXcQ',
-    'https://youtu.be/dQw4w9WgXcQ',
-    'https://youtu.be/dQw4w9WgXcQ?t=10',
+    'https://www.youtube.com/watch?v=testvideo01',
+    'https://youtube.com/watch?v=testvideo01&t=42s',
+    'https://m.youtube.com/watch?v=testvideo01',
+    'https://music.youtube.com/watch?v=testvideo01',
+    'https://youtu.be/testvideo01',
+    'https://youtu.be/testvideo01?t=10',
     'https://www.youtube.com/shorts/abcdefghijk',
     'https://www.youtube.com/live/abcdefghijk',
-    'http://www.youtube.com/embed/dQw4w9WgXcQ',
+    'http://www.youtube.com/embed/testvideo01',
   ])('treats %s as one video', (u) => expect(kind(u)).toBe('video'))
 
   it.each([
     'https://www.youtube.com/playlist?list=PL1234567890',
-    'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL1234567890',
-    'https://youtu.be/dQw4w9WgXcQ?list=PL1234567890',
+    'https://www.youtube.com/watch?v=testvideo01&list=PL1234567890',
+    'https://youtu.be/testvideo01?list=PL1234567890',
     'https://soundcloud.com/artist/sets/my-set',
     'https://soundcloud.com/artist/sets/my-set?si=abc',
   ])('treats %s as a playlist', (u) => expect(kind(u)).toBe('playlist'))
@@ -32,11 +32,11 @@ describe('detectUrl', () => {
     'https://youtu.be/',
     'https://example.com/song.mp3',
     'https://notyoutube.com/watch?v=abc',
-    'https://www.youtube.com.evil.example/watch?v=dQw4w9WgXcQ',
+    'https://www.youtube.com.evil.example/watch?v=testvideo01',
     'HTTP://EXAMPLE.COM/x',
   ])('treats %s as some other link', (u) => expect(kind(u)).toBe('other'))
 
-  it.each(['lofi hip hop', '', '   ', 'youtube.com/watch?v=abc', 'ftp://example.com/x', 'javascript:alert(1)', 'lofi https://youtu.be/dQw4w9WgXcQ', 'https://', 'https:// spaced.example'])(
+  it.each(['lofi hip hop', '', '   ', 'youtube.com/watch?v=abc', 'ftp://example.com/x', 'javascript:alert(1)', 'lofi https://youtu.be/testvideo01', 'https://', 'https:// spaced.example'])(
     'does not treat %j as a link',
     (s) => expect(detectUrl(s)).toBeNull(),
   )
@@ -65,6 +65,6 @@ describe('detectUrl', () => {
   })
 
   it('trims the input and returns the trimmed url', () => {
-    expect(detectUrl('  https://youtu.be/dQw4w9WgXcQ \n')).toEqual({ kind: 'video', url: 'https://youtu.be/dQw4w9WgXcQ' })
+    expect(detectUrl('  https://youtu.be/testvideo01 \n')).toEqual({ kind: 'video', url: 'https://youtu.be/testvideo01' })
   })
 })

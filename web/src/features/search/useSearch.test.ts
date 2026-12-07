@@ -41,7 +41,7 @@ describe('isSearchable', () => {
     expect(isSearchable('ab')).toBe(true)
     expect(isSearchable('歌')).toBe(false)
     expect(isSearchable('祈り')).toBe(true)
-    expect(isSearchable('https://youtu.be/dQw4w9WgXcQ')).toBe(false)
+    expect(isSearchable('https://youtu.be/testvideo01')).toBe(false)
   })
 })
 
@@ -69,7 +69,7 @@ describe('debounce', () => {
 
   it('does not search a link', () => {
     const s = setup()
-    act(() => s.result.current.setText('https://youtu.be/dQw4w9WgXcQ'))
+    act(() => s.result.current.setText('https://youtu.be/testvideo01'))
     act(() => void vi.advanceTimersByTime(DEBOUNCE_MS * 2))
     expect(s.search).not.toHaveBeenCalled()
     expect(s.result.current.state).toEqual({ status: 'idle' })

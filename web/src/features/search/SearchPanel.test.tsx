@@ -348,17 +348,17 @@ describe('placement', () => {
   it('Alt+Shift+Enter on a link plays it now', async () => {
     const s = setup()
     await s.user.click(s.input)
-    await s.user.paste('https://youtu.be/dQw4w9WgXcQ')
+    await s.user.paste('https://youtu.be/testvideo01')
     await s.user.keyboard('{Alt>}{Shift>}{Enter}{/Shift}{/Alt}')
-    await waitFor(() => expect(s.add).toHaveBeenCalledWith('https://youtu.be/dQw4w9WgXcQ', 'now'))
+    await waitFor(() => expect(s.add).toHaveBeenCalledWith('https://youtu.be/testvideo01', 'now'))
   })
 
   it('Alt+Enter on a link adds it as next', async () => {
     const s = setup()
     await s.user.click(s.input)
-    await s.user.paste('https://youtu.be/dQw4w9WgXcQ')
+    await s.user.paste('https://youtu.be/testvideo01')
     await s.user.keyboard('{Alt>}{Enter}{/Alt}')
-    await waitFor(() => expect(s.add).toHaveBeenCalledWith('https://youtu.be/dQw4w9WgXcQ', 'next'))
+    await waitFor(() => expect(s.add).toHaveBeenCalledWith('https://youtu.be/testvideo01', 'next'))
   })
 })
 
@@ -497,7 +497,7 @@ describe('Escape', () => {
 
 describe('links', () => {
   it.each([
-    ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', '加入這首', null],
+    ['https://www.youtube.com/watch?v=testvideo01', '加入這首', null],
     ['https://www.youtube.com/playlist?list=PL123456', '加入整份歌單', '最多加入 100 首。'],
     ['https://soundcloud.com/artist/sets/mix', '加入整份歌單', '最多加入 100 首。'],
     ['https://example.com/song.mp3', '嘗試加入此網址', null],
@@ -520,15 +520,15 @@ describe('links', () => {
   it('adds a link with the card button', async () => {
     const s = setup()
     await s.user.click(s.input)
-    await s.user.paste('https://youtu.be/dQw4w9WgXcQ')
+    await s.user.paste('https://youtu.be/testvideo01')
     await s.user.click(screen.getByRole('button', { name: /加入這首/ }))
-    await waitFor(() => expect(s.add).toHaveBeenCalledWith('https://youtu.be/dQw4w9WgXcQ'))
+    await waitFor(() => expect(s.add).toHaveBeenCalledWith('https://youtu.be/testvideo01'))
   })
 
   it('flags a video that is already queued, and disables the button while blocked', async () => {
-    const s = setup({ queued: queuedKeys(track(1, { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }), []), blockedReason: '無法連線' })
+    const s = setup({ queued: queuedKeys(track(1, { url: 'https://www.youtube.com/watch?v=testvideo01' }), []), blockedReason: '無法連線' })
     await s.user.click(s.input)
-    await s.user.paste('https://youtu.be/dQw4w9WgXcQ')
+    await s.user.paste('https://youtu.be/testvideo01')
     const card = screen.getByRole('region', { name: '加入這首' })
     expect(within(card).getByText('佇列中')).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: /加入這首/ })).toBeDisabled()
@@ -662,7 +662,7 @@ describe('accessibility', () => {
   it('has no axe violations for a link card, an empty result and the rate limit', async () => {
     const s = setup()
     await s.user.click(s.input)
-    await s.user.paste('https://youtu.be/dQw4w9WgXcQ')
+    await s.user.paste('https://youtu.be/testvideo01')
     expect(await axe(s.container)).toHaveNoViolations()
   })
 })

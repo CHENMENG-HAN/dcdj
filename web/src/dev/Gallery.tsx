@@ -786,11 +786,11 @@ function Panel({ theme }: { theme: 'light' | 'dark' }) {
         <SearchFrame label="No results" text="zzzz" state={{ status: 'ready', query: 'zzzz', results: [] }} />
         <SearchFrame label="Rate limited (counts down)" state={{ status: 'rate-limited', query: 'lofi', until: 0 }} secondsLeft={42} />
         <SearchFrame label="Error with retry" state={{ status: 'error', query: 'lofi', message: '搜尋服務暫時無法使用，請稍後再試。' }} />
-        <SearchFrame label="Link: YouTube video" text="https://www.youtube.com/watch?v=dQw4w9WgXcQ" state={{ status: 'idle' }} />
-        <SearchFrame label="Link: YouTube video, already queued" text="https://www.youtube.com/watch?v=dQw4w9WgXcQ" state={{ status: 'idle' }} queued={new Set([trackKey('https://youtu.be/dQw4w9WgXcQ')])} />
+        <SearchFrame label="Link: YouTube video" text="https://www.youtube.com/watch?v=testvideo01" state={{ status: 'idle' }} />
+        <SearchFrame label="Link: YouTube video, already queued" text="https://www.youtube.com/watch?v=testvideo01" state={{ status: 'idle' }} queued={new Set([trackKey('https://youtu.be/testvideo01')])} />
         <SearchFrame label="Link: playlist" text="https://www.youtube.com/playlist?list=PL1234567890" state={{ status: 'idle' }} />
         <SearchFrame label="Link: any other URL, adding" text="https://example.com/song.mp3" state={{ status: 'idle' }} urlPending />
-        <SearchFrame label="Link: just added" text="https://youtu.be/dQw4w9WgXcQ" state={{ status: 'idle' }} urlAdded />
+        <SearchFrame label="Link: just added" text="https://youtu.be/testvideo01" state={{ status: 'idle' }} urlAdded />
         <SearchFrame label="Blocked (no control): searching works, adding does not" blockedReason="加入語音頻道才能控制播放" />
         <SearchFrame label="Blocked after selecting" blockedReason="Bot 在另一個語音頻道,加入該頻道才能控制" selected={new Set(['s1'])} />
         <SearchFrame label="Adding in progress" pending={new Set(['s1'])} busy selected={new Set(['s1', 's2'])} />
