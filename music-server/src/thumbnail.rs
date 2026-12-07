@@ -72,8 +72,8 @@ mod tests {
     #[test]
     fn youtube_thumbnails_come_from_the_video_id() {
         assert_eq!(
-            pick(Some("Youtube"), Some("7t3GuI_9YFw"), None, &[]).as_deref(),
-            Some("https://i.ytimg.com/vi/7t3GuI_9YFw/mqdefault.jpg")
+            pick(Some("Youtube"), Some("test_video2"), None, &[]).as_deref(),
+            Some("https://i.ytimg.com/vi/test_video2/mqdefault.jpg")
         );
         // Whatever yt-dlp reports is ignored for YouTube, so a hostile value cannot leak through.
         assert_eq!(pick(Some("Youtube"), Some("bad id/../"), Some("https://evil.example/x.jpg"), &[]), None);

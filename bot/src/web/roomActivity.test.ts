@@ -25,7 +25,7 @@ function controller(ctx: Ctx, uid = USER) {
 
 describe("trackKey", () => {
   it("normalizes all YouTube host and path variants to yt:<id>", () => {
-    const id = "dQw4w9WgXcQ";
+    const id = "testvideo01";
     const variants = [
       `https://www.youtube.com/watch?v=${id}&t=42s`,
       `https://youtube.com/watch?v=${id}`,
@@ -72,23 +72,23 @@ describe("RoomActivityStore", () => {
 
   it("deduplicates claimLike per user & playing track, matches YouTube variants, and resets on track change or clear", () => {
     const store = new RoomActivityStore();
-    expect(store.claimLike("g1", "u1", "https://youtu.be/dQw4w9WgXcQ")).toBeNull();
+    expect(store.claimLike("g1", "u1", "https://youtu.be/testvideo01")).toBeNull();
 
-    store.setCurrentTrack("g1", { id: "1", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", title: "Never Gonna" });
+    store.setCurrentTrack("g1", { id: "1", url: "https://www.youtube.com/watch?v=testvideo01", title: "Test Song" });
     expect(store.claimLike("g1", "u1", "https://example.com/other")).toBeNull();
-    expect(store.claimLike("g1", "u1", "https://music.youtube.com/watch?v=dQw4w9WgXcQ")).toEqual({ title: "Never Gonna" });
+    expect(store.claimLike("g1", "u1", "https://music.youtube.com/watch?v=testvideo01")).toEqual({ title: "Test Song" });
     // Second claim by same user on same playing track (even via another URL variant) is rejected.
-    expect(store.claimLike("g1", "u1", "https://youtu.be/dQw4w9WgXcQ")).toBeNull();
+    expect(store.claimLike("g1", "u1", "https://youtu.be/testvideo01")).toBeNull();
     // Another user can still claim on the same playing track.
-    expect(store.claimLike("g1", "u2", "https://youtu.be/dQw4w9WgXcQ")).toEqual({ title: "Never Gonna" });
+    expect(store.claimLike("g1", "u2", "https://youtu.be/testvideo01")).toEqual({ title: "Test Song" });
 
     // Replaying the same URL with a new track id (e.g. loop/replay TrackStarted) resets claim tracking.
-    store.setCurrentTrack("g1", { id: "2", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", title: "Never Gonna" });
-    expect(store.claimLike("g1", "u1", "https://youtu.be/dQw4w9WgXcQ")).toEqual({ title: "Never Gonna" });
+    store.setCurrentTrack("g1", { id: "2", url: "https://www.youtube.com/watch?v=testvideo01", title: "Test Song" });
+    expect(store.claimLike("g1", "u1", "https://youtu.be/testvideo01")).toEqual({ title: "Test Song" });
 
     // Switching to null clears current track.
     store.setCurrentTrack("g1", null);
-    expect(store.claimLike("g1", "u1", "https://youtu.be/dQw4w9WgXcQ")).toBeNull();
+    expect(store.claimLike("g1", "u1", "https://youtu.be/testvideo01")).toBeNull();
 
     // clear() wipes both activities and current track.
     store.push("g1", { kind: "join", actor: { id: "u1", name: "Mei" } });
@@ -225,8 +225,8 @@ describe("POST /api/favorites room activity & privacy", () => {
   it("respects shareLikeActivity, same-voice check, current-track matching, dedup, and fallback getQueue", async () => {
     const ctx = await makeServer();
     // 1. User not in voice -> no emit
-    ctx.hub.onMusicEvent({ seq: 1, guildId: GUILD, trackStarted: { track: { id: "t1", title: "Now Playing", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", durationMs: 1000, requestedBy: USER, thumbnailUrl: "" } } });
-    expect((await send(ctx, "POST", "/api/favorites", fav("https://youtu.be/dQw4w9WgXcQ"))).statusCode).toBe(201);
+    ctx.hub.onMusicEvent({ seq: 1, guildId: GUILD, trackStarted: { track: { id: "t1", title: "Now Playing", url: "https://www.youtube.com/watch?v=testvideo01", durationMs: 1000, requestedBy: USER, thumbnailUrl: "" } } });
+    expect((await send(ctx, "POST", "/api/favorites", fav("https://youtu.be/testvideo01"))).statusCode).toBe(201);
     expect(ctx.hub.activities(GUILD)).toEqual([]);
 
     // 2. User in different channel -> no emit
@@ -238,7 +238,7 @@ describe("POST /api/favorites room activity & privacy", () => {
     // 3. Same channel + shareLikeActivity: false -> no emit
     ctx.directory.userChannels.set(`${GUILD}:${USER}`, VC_BOT);
     ctx.settings.setUserPrefs(USER, { shareLikeActivity: false });
-    expect((await send(ctx, "POST", "/api/favorites", fav("https://www.youtube.com/shorts/dQw4w9WgXcQ"))).statusCode).toBe(201);
+    expect((await send(ctx, "POST", "/api/favorites", fav("https://www.youtube.com/shorts/testvideo01"))).statusCode).toBe(201);
     expect(ctx.hub.activities(GUILD)).toEqual([]);
 
     // 4. Re-enable shareLikeActivity, non-current track -> no emit
@@ -247,19 +247,19 @@ describe("POST /api/favorites room activity & privacy", () => {
     expect(ctx.hub.activities(GUILD)).toEqual([]);
 
     // 5. Same channel + current track + shareLikeActivity: true -> emits once using current track's title
-    expect((await send(ctx, "POST", "/api/favorites", fav("https://music.youtube.com/watch?v=dQw4w9WgXcQ", "Client Title"))).statusCode).toBe(201);
+    expect((await send(ctx, "POST", "/api/favorites", fav("https://music.youtube.com/watch?v=testvideo01", "Client Title"))).statusCode).toBe(201);
     expect(ctx.hub.activities(GUILD)).toHaveLength(1);
     expect(ctx.hub.activities(GUILD)[0]).toMatchObject({ kind: "like", title: "Now Playing", actor: { id: USER } });
 
     // 6. Duplicate add returns 200 added: false -> no emit
-    const dup = await send(ctx, "POST", "/api/favorites", fav("https://music.youtube.com/watch?v=dQw4w9WgXcQ"));
+    const dup = await send(ctx, "POST", "/api/favorites", fav("https://music.youtube.com/watch?v=testvideo01"));
     expect(dup.statusCode).toBe(200);
     expect(dup.json().added).toBe(false);
     expect(ctx.hub.activities(GUILD)).toHaveLength(1);
 
     // 7. Even after removing & re-adding during the SAME playing track, claimLike dedups
-    await send(ctx, "POST", "/api/favorites/remove", { url: "https://music.youtube.com/watch?v=dQw4w9WgXcQ" });
-    expect((await send(ctx, "POST", "/api/favorites", fav("https://music.youtube.com/watch?v=dQw4w9WgXcQ"))).statusCode).toBe(201);
+    await send(ctx, "POST", "/api/favorites/remove", { url: "https://music.youtube.com/watch?v=testvideo01" });
+    expect((await send(ctx, "POST", "/api/favorites", fav("https://music.youtube.com/watch?v=testvideo01"))).statusCode).toBe(201);
     expect(ctx.hub.activities(GUILD)).toHaveLength(1);
   });
 
