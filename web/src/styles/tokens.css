@@ -1,0 +1,175 @@
+/*
+ * Design tokens. Source of truth: web/DESIGN.md section 3.
+ *
+ * Colors are mode dependent: dark is the default (:root), light follows the system via
+ * prefers-color-scheme. `data-theme` forces one mode: on <html> it is the viewer's manual choice
+ * (src/lib/theme.ts, public/theme-init.js), on a subtree it is what /dev/gallery uses.
+ * The light block therefore appears twice (media query + [data-theme='light']); tokens.test.ts
+ * asserts the two copies stay identical.
+ *
+ * An explicit choice must beat the system in both directions. The media query's rule is
+ * `:root:not([data-theme])`, so it does not apply once <html> carries a data-theme (a plain
+ * `:root` there ties with `[data-theme='dark']` in specificity and wins by coming later), and the
+ * `[data-theme='light']` block comes after `:root`. tokens.test.ts evaluates this cascade.
+ *
+ * `data-scheme='dark'` re-declares the dark values for one subtree under any theme: the full-screen player uses it
+ * for the neon background, which exists only in dark (DESIGN.md 4.2.1). Unlike `data-theme` on a subtree it is
+ * never read by the theme code, so it cannot be mistaken for the viewer's choice.
+ *
+ * Everything that does not change between modes lives in the @theme block, which both defines the
+ * CSS variable and generates the matching Tailwind utilities (rounded-md, text-sm, ...).
+ */
+
+:root,
+[data-theme='dark'],
+[data-scheme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0e0e11;
+  --surface-1: #16161a;
+  --surface-2: #1e1e23;
+  --surface-3: #26262c;
+  --overlay: #1a1a1f;
+  --border: rgb(255 255 255 / 0.08);
+  --border-strong: rgb(255 255 255 / 0.14);
+  --text: #ededf0;
+  --text-muted: #a1a1aa;
+  --text-subtle: #8a8a93;
+  --accent: #6d4aff;
+  --accent-hover: #7d5dff;
+  --accent-text: #a593ff;
+  --accent-soft: rgb(109 74 255 / 0.16);
+  --on-accent: #ffffff;
+  --success: #3ccf91;
+  --warning: #f5b544;
+  --danger: #ff6369;
+  --shadow-overlay: 0 16px 48px rgb(0 0 0 / 0.32), 0 0 0 1px var(--border-strong);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+
+    --bg: #ffffff;
+    --surface-1: #f7f7f8;
+    --surface-2: #efeff1;
+    --surface-3: #e6e6e9;
+    --overlay: #ffffff;
+    --border: rgb(0 0 0 / 0.08);
+    --border-strong: rgb(0 0 0 / 0.14);
+    --text: #18181b;
+    --text-muted: #52525b;
+    --text-subtle: #6b6b74;
+    --accent: #5b3df5;
+    --accent-hover: #4e30e6;
+    --accent-text: #5b3df5;
+    --accent-soft: rgb(91 61 245 / 0.1);
+    --on-accent: #ffffff;
+    --success: #14804a;
+    --warning: #a15c00;
+    --danger: #cd2b31;
+    --shadow-overlay: 0 16px 48px rgb(0 0 0 / 0.12), 0 0 0 1px var(--border-strong);
+  }
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --surface-1: #f7f7f8;
+  --surface-2: #efeff1;
+  --surface-3: #e6e6e9;
+  --overlay: #ffffff;
+  --border: rgb(0 0 0 / 0.08);
+  --border-strong: rgb(0 0 0 / 0.14);
+  --text: #18181b;
+  --text-muted: #52525b;
+  --text-subtle: #6b6b74;
+  --accent: #5b3df5;
+  --accent-hover: #4e30e6;
+  --accent-text: #5b3df5;
+  --accent-soft: rgb(91 61 245 / 0.1);
+  --on-accent: #ffffff;
+  --success: #14804a;
+  --warning: #a15c00;
+  --danger: #cd2b31;
+  --shadow-overlay: 0 16px 48px rgb(0 0 0 / 0.12), 0 0 0 1px var(--border-strong);
+}
+
+/* Mode-independent tokens. The *-initial resets drop Tailwind's default palette and scales so
+   only the spec's values exist. */
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --text-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+
+  --font-sans: 'Geist Variable', 'Geist', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-md: 14px;
+  --text-md--line-height: 20px;
+  --text-lg: 16px;
+  --text-lg--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 36px;
+  --text-3xl: 36px;
+  --text-3xl--line-height: 40px;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+:root {
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 240ms;
+
+  /* The command palette (DESIGN.md section 7.1): distance from the top and the tallest it grows. */
+  --palette-top: 12vh;
+  --palette-max-h: 70vh;
+
+  --z-content: 0;
+  --z-chrome: 10;
+  --z-fullscreen: 20;
+  --z-dialog: 30;
+  --z-popover: 40;
+  --z-toast: 50;
+}
+
+/* Mode dependent colors, exposed as Tailwind colors (bg-surface-1, text-text-muted, ...).
+   `inline` makes utilities reference the variable itself, so [data-theme] overrides apply. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-overlay: var(--overlay);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+}

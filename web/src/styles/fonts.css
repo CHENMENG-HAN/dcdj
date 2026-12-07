@@ -1,0 +1,5 @@
+/* Self-hosted variable fonts from npm (the CSP only allows same-origin fonts). The packages ship
+   one file per unicode subset with unicode-range, so the browser only fetches what the page uses.
+   Chinese text falls back to the system fonts in --font-sans. */
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';

@@ -1,0 +1,64 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please search the existing issues first.
+        Report security problems privately through the Security tab instead.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Where does the problem show up?
+      options:
+        - Discord commands or buttons (bot)
+        - Web console (web)
+        - Playback or audio (music-server)
+        - Docker or deployment
+        - Docs
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release tag (for example `0.1.0`) or commit you run. `docker compose images` shows the image tags.
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: How do you run dcdj?
+      options:
+        - Docker Compose with the published images
+        - Docker Compose built from source
+        - From source without Docker
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include what you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `/play ...`
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Relevant output from `docker compose logs bot music-server`, or the output of `check-config`.
+        **Remove tokens, cookies and server or user IDs before posting.**
+      render: text

@@ -1,0 +1,73 @@
+{
+  "layout-only-classname": {
+    "src/app/AppShell.tsx": 1,
+    "src/app/Sidebar.tsx": 1,
+    "src/dev/Gallery.tsx": 3,
+    "src/features/auth/UserMenu.tsx": 1,
+    "src/features/charts/ChartsPage.tsx": 2,
+    "src/features/favorites/FavoritesPage.tsx": 2,
+    "src/features/guilds/GuildCard.tsx": 1,
+    "src/features/guilds/GuildSwitcher.tsx": 2,
+    "src/features/history/HistoryPage.tsx": 1,
+    "src/features/home/HomePage.tsx": 3,
+    "src/features/player/AutoplayButton.tsx": 1,
+    "src/features/player/CoverArt.tsx": 1,
+    "src/features/player/FullScreenPlayer.tsx": 6,
+    "src/features/player/ListenersView.tsx": 1,
+    "src/features/player/LyricsView.tsx": 2,
+    "src/features/player/PlayerBar.tsx": 2,
+    "src/features/player/PlayerControls.tsx": 3,
+    "src/features/playlists/PlaylistDetailPage.tsx": 2,
+    "src/features/playlists/PlaylistsPage.tsx": 2,
+    "src/features/playlists/SharedPlaylistPage.tsx": 2,
+    "src/features/queue/QueueList.tsx": 2,
+    "src/features/search/CoverPreview.tsx": 1,
+    "src/features/search/SearchView.tsx": 5,
+    "src/features/search/UrlCard.tsx": 1,
+    "src/features/settings/ServerTab.tsx": 2,
+    "src/features/settings/SystemTab.tsx": 1,
+    "src/ui/Cover.tsx": 1,
+    "src/ui/PlaylistCard.tsx": 1,
+    "src/ui/ResumeBanner.tsx": 1,
+    "src/ui/ShareDialog.tsx": 1
+  },
+  "no-duplicate-primitives": {
+    "src/features/playlists/ShareDialog.tsx": 1
+  },
+  "no-raw-values": {
+    "src/features/player/CoverFx.tsx": 2
+  },
+  "no-template-classname": {
+    "src/ui/ShareDialog.tsx": 1
+  },
+  "one-way-imports": {
+    "src/features/queue/QueueList.test.tsx": 1,
+    "src/features/queue/QueueListReorder.test.tsx": 1,
+    "src/features/search/SearchShortcuts.test.tsx": 1
+  },
+  "prefer-shorthand": {
+    "src/features/player/LyricsView.tsx": 1,
+    "src/ui/FxCanvas.tsx": 1
+  },
+  "wrapped-libraries": {
+    "src/App.tsx": 1,
+    "src/app/HelpPanel.tsx": 1,
+    "src/features/auth/LoginScreen.tsx": 1,
+    "src/features/charts/ChartsPage.tsx": 1,
+    "src/features/guilds/GuildCard.tsx": 1,
+    "src/features/history/HistoryPage.tsx": 1,
+    "src/features/player/FullScreenPlayer.tsx": 1,
+    "src/features/player/ListenersView.tsx": 1,
+    "src/features/player/LyricsView.tsx": 1,
+    "src/features/player/PlayerBar.tsx": 1,
+    "src/features/playlists/PlaylistDetailPage.tsx": 1,
+    "src/features/playlists/PlaylistUrlDialog.tsx": 1,
+    "src/features/queue/QueueList.tsx": 1,
+    "src/features/search/CommandPalette.tsx": 1,
+    "src/features/search/CoverPreview.tsx": 1,
+    "src/features/search/RecentList.tsx": 1,
+    "src/features/search/SearchView.tsx": 1,
+    "src/features/settings/FxSection.tsx": 1,
+    "src/features/settings/ServerTab.tsx": 1
+  }
+}

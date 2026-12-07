@@ -1,0 +1,56 @@
+# Run with:  docker compose up -d        (upgrade: docker compose pull && docker compose up -d)
+# Uses the published images; DCDJ_VERSION in .env pins a release (default: latest). To build from
+# this checkout instead, add the build file:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+# Settings come from ./.env (copy .env.example). MUSIC_AUTH_TOKEN and SESSION_SECRET are created on
+# first start unless .env sets them. Only the bot talks to the music server, over the compose
+# network: port 50051 is deliberately NOT published to the host.
+services:
+  music-server:
+    image: ghcr.io/chenmeng-han/dcdj-music-server:${DCDJ_VERSION:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MUSIC_LISTEN_ADDR: 0.0.0.0:50051
+      # Used when .env has no MUSIC_AUTH_TOKEN: created here on first start, then read by the bot.
+      MUSIC_AUTH_TOKEN_FILE: /secrets/music-auth-token
+    volumes:
+      - secrets:/secrets
+      # Optional YouTube cookies (MUSIC_YTDLP_COOKIES=/cookies/cookies.txt in .env). A directory, not
+      # the file itself: Docker would create a missing file as an empty directory.
+      - ./cookies:/cookies:ro
+    expose:
+      - "50051"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/50051'"]
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
+  bot:
+    image: ghcr.io/chenmeng-han/dcdj-bot:${DCDJ_VERSION:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MUSIC_GRPC_ADDR: music-server:50051
+      MUSIC_AUTH_TOKEN_FILE: /secrets/music-auth-token
+      # The web console (when enabled) listens on every interface inside the container. The host
+      # port below is bound to 127.0.0.1, so only the host itself (e.g. a reverse proxy or cloudflared on it) can reach it:
+      # never change this to "3235:3235" (that would expose it to the whole LAN).
+      WEB_HOST: 0.0.0.0
+      DATABASE_PATH: /repo/bot/data/dcdj.sqlite
+    ports:
+      - "127.0.0.1:3235:3235"
+    volumes:
+      # The SQLite database (history, playlists, settings) and the session secret. A named volume, so
+      # it needs no permission setup; see docs/self-hosting/operations.md for backups.
+      - data:/repo/bot/data
+      - secrets:/secrets:ro
+    depends_on:
+      music-server:
+        condition: service_healthy
+
+volumes:
+  data:
+  secrets:

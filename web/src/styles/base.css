@@ -1,0 +1,228 @@
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-feature-settings: 'tnum', 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: default;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+}
+
+/* Numbers (time, durations, volume, counts) must not jitter. Tailwind's `tabular-nums` does the
+   same; `.tnum` is for places that cannot add a class. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ui-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@utility animate-ui-in {
+  animation: ui-in var(--dur-base) var(--ease-out);
+}
+
+/* Reduced motion: no movement or scaling, no looping animation. State changes become instant. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Floating surfaces (menus, tooltips, toasts) are the only elements with a shadow. The value is
+   mode dependent, so it lives in tokens.css as --shadow-overlay and is applied through this
+   utility (a theme key named "overlay" would collide with the overlay color). */
+@utility shadow-popover {
+  box-shadow: var(--shadow-overlay);
+}
+
+/* Scrolls (wheel, touch, keys) without showing a scrollbar. Used by the lyrics panel. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The now-playing equalizer: three bars scaling out of phase. It only runs while a track plays;
+   the reduced-motion rule above stops it. */
+@keyframes ui-eq {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Each bar runs at its own pace so they never move in step. */
+@utility animate-eq-a {
+  transform-origin: bottom;
+  animation: ui-eq 640ms ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility animate-eq-b {
+  transform-origin: bottom;
+  animation: ui-eq 820ms ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility animate-eq-c {
+  transform-origin: bottom;
+  animation: ui-eq 520ms ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes ui-activity-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--accent-text);
+  }
+  70% {
+    box-shadow: 0 0 0 4px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@utility animate-activity-pulse {
+  animation: ui-activity-pulse 1200ms var(--ease-out);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes ui-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility animate-spin-slow {
+  animation: ui-spin-slow 12s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Three-column bar with an auto-sized centered pill and balanced flexible side slots. */
+@utility grid-cols-bar-center {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+/* ---- Music quiz theater (DESIGN.md "猜歌"): glows, the vinyl record, and the reveal's drain bar. ---- */
+
+/* Soft colored halos around the quiz's primary buttons, selected cards and the stage's rings. */
+@utility shadow-glow-accent {
+  box-shadow: 0 0 28px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+@utility shadow-glow-success {
+  box-shadow: 0 0 28px -8px color-mix(in srgb, var(--success) 70%, transparent);
+}
+
+@utility shadow-glow-danger {
+  box-shadow: 0 0 28px -8px color-mix(in srgb, var(--danger) 70%, transparent);
+}
+
+/* A glowing SVG line (the score chart's champion and viewer). */
+@utility glow-accent {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 80%, transparent));
+}
+
+/* The champion's platform: a warm gold rim light above the brand glow. */
+@utility shadow-glow-gold {
+  box-shadow:
+    0 -10px 36px -14px color-mix(in srgb, var(--warning) 80%, transparent),
+    0 0 36px -10px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* A matte black record: fine grooves plus a faint diagonal sheen. Always dark (the theater is). */
+@utility bg-vinyl {
+  background:
+    conic-gradient(from 30deg, transparent 0 12%, rgb(255 255 255 / 0.07) 18%, transparent 26% 62%, rgb(255 255 255 / 0.05) 68%, transparent 76%),
+    repeating-radial-gradient(circle at center, #141418 0 2px, #0b0b0e 2px 4px);
+}
+
+/* The lobby's halo breathes once enough rounds are ready. */
+@keyframes ui-breathe {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+@utility animate-breathe {
+  animation: ui-breathe 1800ms ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* The reveal's thin bar: empties over the 5 seconds before the next round starts. */
+@keyframes ui-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@utility animate-drain {
+  transform-origin: left;
+  animation: ui-drain 5s linear forwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

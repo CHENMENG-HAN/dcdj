@@ -1,0 +1,12 @@
+# Builds the images from this checkout instead of pulling the published ones:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+services:
+  music-server:
+    build:
+      context: .
+      dockerfile: music-server/Dockerfile
+
+  bot:
+    build:
+      context: .
+      dockerfile: bot/Dockerfile

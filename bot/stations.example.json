@@ -1,0 +1,75 @@
+{
+  "$comment": "Example radio stations (docs/features/radio.md). Copy this file to bot/stations.json (or point RADIO_STATIONS_FILE at your copy) and replace each source with a YouTube playlist you choose: 1-2 playlists per station, of single songs of at most 10 minutes. Without a stations file the radio is off.",
+  "stations": [
+    {
+      "id": "mandopop",
+      "name": { "en": "Mandopop", "zh-TW": "華語流行" },
+      "colors": ["#e8496b", "#f7a541", "#7b2d5b"],
+      "icon": "MicrophoneStage",
+      "sources": [
+        "https://www.youtube.com/playlist?list=PL-replace-with-mandopop-1",
+        "https://www.youtube.com/playlist?list=PL-replace-with-mandopop-2"
+      ]
+    },
+    {
+      "id": "jpop",
+      "name": { "en": "J-pop", "zh-TW": "J-pop" },
+      "colors": ["#ff7eb6", "#ffd1dc", "#6a4c93"],
+      "icon": "Flower",
+      "sources": [
+        "https://www.youtube.com/playlist?list=PL-replace-with-jpop-1",
+        "https://www.youtube.com/playlist?list=PL-replace-with-jpop-2"
+      ]
+    },
+    {
+      "id": "kpop",
+      "name": { "en": "K-pop", "zh-TW": "K-pop" },
+      "colors": ["#8a5cf6", "#ec4899", "#22d3ee"],
+      "icon": "Star",
+      "sources": [
+        "https://www.youtube.com/playlist?list=PL-replace-with-kpop-1",
+        "https://www.youtube.com/playlist?list=PL-replace-with-kpop-2"
+      ]
+    },
+    {
+      "id": "western",
+      "name": { "en": "Pop Hits", "zh-TW": "西洋流行" },
+      "colors": ["#2563eb", "#f43f5e", "#facc15"],
+      "icon": "Globe",
+      "sources": [
+        "https://www.youtube.com/playlist?list=PL-replace-with-western-1",
+        "https://www.youtube.com/playlist?list=PL-replace-with-western-2"
+      ]
+    },
+    {
+      "id": "lofi",
+      "name": { "en": "Lo-fi", "zh-TW": "Lo-fi" },
+      "colors": ["#7c6f9b", "#d8a48f", "#2f3e46"],
+      "icon": "Coffee",
+      "sources": [
+        "https://www.youtube.com/playlist?list=PL-replace-with-lofi-1",
+        "https://www.youtube.com/playlist?list=PL-replace-with-lofi-2"
+      ]
+    },
+    {
+      "id": "jazz",
+      "name": { "en": "Chill & Jazz", "zh-TW": "Chill／爵士" },
+      "colors": ["#b7791f", "#1e3a5f", "#e2c290"],
+      "icon": "MoonStars",
+      "sources": [
+        "https://www.youtube.com/playlist?list=PL-replace-with-jazz-1",
+        "https://www.youtube.com/playlist?list=PL-replace-with-jazz-2"
+      ]
+    },
+    {
+      "id": "anime",
+      "name": { "en": "Anime", "zh-TW": "動漫" },
+      "colors": ["#ef4444", "#f97316", "#1e1b4b"],
+      "icon": "Television",
+      "sources": [
+        "https://www.youtube.com/playlist?list=PL-replace-with-anime-1",
+        "https://www.youtube.com/playlist?list=PL-replace-with-anime-2"
+      ]
+    }
+  ]
+}

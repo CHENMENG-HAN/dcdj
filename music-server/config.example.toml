@@ -1,0 +1,17 @@
+# Copy to config.toml (or point MUSIC_CONFIG at a file). Every key is optional.
+# Precedence: built-in defaults < this file < environment variables (MUSIC_*).
+# Secrets (MUSIC_AUTH_TOKEN) are environment-only and rejected here.
+
+# gRPC listen address. Use 0.0.0.0 inside a container; keep it unpublished to the host.
+listen_addr = "127.0.0.1:50051"
+
+max_queue = 500             # tracks per guild
+max_playlist_tracks = 100   # entries taken from one playlist URL
+max_track_secs = 10800      # reject tracks longer than this (3 hours)
+ytdlp_concurrency = 4       # simultaneous yt-dlp lookups
+
+# Extra yt-dlp arguments. The default avoids a client that forces a ~6s sleep per download.
+# ytdlp_extra_args = "--extractor-args youtube:player_client=default,-tv_samsung"
+
+ffmpeg_path = "ffmpeg"      # only needed for /seek
+ytdlp_update_hours = 24     # run `yt-dlp -U` at startup and then this often; 0 disables

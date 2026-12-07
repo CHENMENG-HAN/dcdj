@@ -1,0 +1,394 @@
+syntax = "proto3";
+
+package dcdj.music.v1;
+
+// Contract between the Discord bot and the music server.
+// Auth: every call carries `authorization: Bearer <MUSIC_AUTH_TOKEN>` metadata.
+// IDs are Discord snowflakes carried as decimal strings (JS-safe).
+
+service MusicService {
+  // Voice handoff: the bot forwards VOICE_STATE_UPDATE + VOICE_SERVER_UPDATE data.
+  rpc UpdateVoice(UpdateVoiceRequest) returns (Empty);
+  rpc LeaveVoice(GuildRequest) returns (Empty);
+
+  rpc Play(PlayRequest) returns (PlayResponse);
+  // Enqueue tracks that are already described (restoring a cleared queue, Spotify tracks matched
+  // lazily, later saved playlists). No yt-dlp call for tracks with a playable `url`; tracks with
+  // `search_query` set are matched when they near the front of the queue or start.
+  rpc EnqueueTracks(EnqueueTracksRequest) returns (PlayResponse);
+  rpc Pause(GuildRequest) returns (Empty);
+  rpc Resume(GuildRequest) returns (Empty);
+  rpc Skip(GuildRequest) returns (SkipResponse);
+  // Spotify-style previous: if the current track has played more than 3 s, or no track started
+  // before it since the bot joined the voice channel, restart the current track
+  // (`restarted` = true). Otherwise start the track that started before the current one; the
+  // current track goes back to the front of the queue (from its start). Loop modes do not
+  // re-append anything. Pressing it again keeps going back through this session's tracks.
+  // The session history (tracks that started, newest last, at most 50) is cleared on LeaveVoice.
+  rpc Previous(GuildRequest) returns (PreviousResponse);
+  rpc Stop(GuildRequest) returns (Empty);
+  rpc GetQueue(GuildRequest) returns (QueueSnapshot);
+
+  rpc SetVolume(SetVolumeRequest) returns (Empty);
+  rpc SetLoop(SetLoopRequest) returns (Empty);
+  rpc Shuffle(GuildRequest) returns (Empty);
+  // Removes every upcoming track; the current track keeps playing. Returns what was removed, in
+  // order, so the caller can offer an undo through EnqueueTracks.
+  rpc ClearQueue(GuildRequest) returns (ClearQueueResponse);
+  // Starts the upcoming track at `position` (1-based) now: it leaves `upcoming`, the current track
+  // ends as SKIPPED (same loop handling as Skip), the rest of the queue keeps its order.
+  rpc PlayQueued(PlayQueuedRequest) returns (PlayQueuedResponse);
+  // position is 1-based within `upcoming` (1 = next track).
+  rpc RemoveTrack(RemoveTrackRequest) returns (RemoveTrackResponse);
+  // from/to are 1-based within `upcoming`. The track at `from` ends up at index `to` and the
+  // tracks in between shift by one. from == to is a no-op (no event). Out of range is OUT_OF_RANGE.
+  rpc MoveTrack(MoveTrackRequest) returns (MoveTrackResponse);
+  // Restarts the stream from the given offset (costs about one startup delay).
+  rpc Seek(SeekRequest) returns (Empty);
+
+  // Keyword search (no guild needed): up to `limit` playable results, newest cache 5 minutes.
+  rpc Search(SearchRequest) returns (SearchResponse);
+  // Tracks related to a YouTube video, from its YouTube Mix (radio), excluding the video itself,
+  // in Mix order, playable only (no live, within the track length limit). Up to `limit` (1..=25,
+  // default 10). A URL that is not a YouTube video gives an empty list. Used by autoplay.
+  rpc Related(RelatedRequest) returns (SearchResponse);
+
+  // Describe what a URL plays without enqueueing anything (no guild needed). Used to import into
+  // saved playlists. A playlist URL (`is_playlist_url`) expands to its entries, flat, up to
+  // `limit`; any other URL resolves to a single track. Entries that could never play (live,
+  // longer than the track length limit, unavailable) are dropped and counted in `skipped`.
+  // Keywords (not an http(s) URL) are INVALID_ARGUMENT; nothing playable is NOT_FOUND.
+  // Returned tracks have an empty `id` and `requested_by`.
+  rpc Resolve(ResolveRequest) returns (ResolveResponse);
+
+  // Extract and cache the yt-dlp info of single-track URLs ahead of time (no guild needed), so a
+  // later start of any of them skips extraction while the info is fresh (4 hours). Runs as
+  // background work: returns at once, never delays user requests, failures are only logged.
+  // Used by the radio to keep each station's opening track ready.
+  rpc Warm(WarmRequest) returns (Empty);
+
+  // Extract single-track URLs now, in the foreground (normal yt-dlp slots, at most 2 at a time per
+  // call), and report for each whether it can play, with its metadata. Extracted info goes into
+  // the same cache as `Warm` (fresh for 4 hours), so starting one of them later skips extraction.
+  // At most 25 URLs per call; callers keep one call in flight per guild. Used by the music quiz.
+  rpc Prepare(PrepareRequest) returns (PrepareResponse);
+
+  // Manual (human-authored) subtitle tracks for a YouTube video URL (empty for non-YouTube URLs).
+  rpc GetSubtitles(SubtitlesRequest) returns (SubtitlesResponse);
+
+  // Server version, yt-dlp version and the limits in effect.
+  rpc GetInfo(Empty) returns (ServerInfo);
+  // Replace the limits at runtime (applies to later requests; the queue is not trimmed).
+  // Out-of-range values are INVALID_ARGUMENT. Not persisted: the bot sends them again whenever
+  // the server (re)starts.
+  rpc SetLimits(Limits) returns (Empty);
+  // Per-guild playback options. Kept for the guild even while it is not connected; applies to
+  // tracks that start after the call. Not persisted (the bot sends them again after a restart).
+  rpc SetGuildOptions(SetGuildOptionsRequest) returns (Empty);
+
+  // Snapshot of every guild's player. The bot calls this whenever the event stream
+  // (re)connects or a sequence gap is seen, to reconcile its own view.
+  rpc GetState(Empty) returns (ServerState);
+
+  // Long-lived server stream of player events for all guilds.
+  rpc Events(Empty) returns (stream Event);
+}
+
+message Empty {}
+
+message GuildRequest {
+  string guild_id = 1;
+}
+
+message UpdateVoiceRequest {
+  string guild_id = 1;
+  string channel_id = 2;
+  string user_id = 3;     // the bot's own user id
+  string session_id = 4;  // from VOICE_STATE_UPDATE
+  string token = 5;       // from VOICE_SERVER_UPDATE
+  string endpoint = 6;    // from VOICE_SERVER_UPDATE
+}
+
+// Where new tracks go. For a playlist, the tracks keep their order at that place.
+enum Placement {
+  PLACEMENT_END = 0;        // append (default)
+  PLACEMENT_NEXT = 1;       // before every other upcoming track
+  PLACEMENT_NOW = 2;        // like NEXT, then the current track ends as SKIPPED (same as Skip)
+}
+
+message PlayRequest {
+  string guild_id = 1;
+  string query = 2;         // URL or search keywords
+  string requested_by = 3;  // Discord user id
+  Placement placement = 4;
+}
+
+message EnqueueTracksRequest {
+  string guild_id = 1;
+  // `id` is ignored (the server assigns one); `requested_by` is kept per track.
+  repeated TrackInfo tracks = 2;
+  Placement placement = 3;
+  string playlist_title = 4; // echoed in PlayResponse when set
+  // Start offset for the first track, used only when it starts immediately (the player was idle,
+  // or placement NOW). Restoring a saved queue uses it to continue where it stopped.
+  uint64 start_position_ms = 5;
+  // How long each of these tracks may take to become playable once started before it fails
+  // (no retry). 0 = the server default (20 s); otherwise clamped to 1 000..=20 000. Such a
+  // track whose info cannot be extracted while it waits at the queue front is dropped right
+  // away with a TrackError. The radio uses this to skip broken tracks fast.
+  uint32 start_timeout_ms = 6;
+}
+
+message PreviousResponse {
+  TrackInfo track = 1;      // the track now playing (the previous one, or the restarted current)
+  bool restarted = 2;       // true when the current track was restarted instead
+}
+
+message ClearQueueResponse {
+  repeated TrackInfo cleared = 1;
+}
+
+message PlayQueuedRequest {
+  string guild_id = 1;
+  uint32 position = 2;
+}
+
+message PlayQueuedResponse {
+  TrackInfo track = 1;      // the track that started
+}
+
+message TrackInfo {
+  string title = 1;
+  string url = 2;
+  uint64 duration_ms = 3;   // 0 if unknown
+  string requested_by = 4;  // Discord user id, or "autoplay" for tracks the bot added itself
+  // Only ever a host on the web console's image allow-list (YouTube / SoundCloud / Spotify i.scdn.co); empty if none.
+  string thumbnail_url = 5;
+  // Stable for as long as the track is in the queue (not a global identity); lets clients key rows.
+  string id = 6;
+  // Set while the track has not been matched to a playable source yet (e.g. a Spotify track):
+  // the server searches this and picks the result closest to `duration_ms`. `url` is then the
+  // original link (e.g. open.spotify.com), not something yt-dlp can play. Empty once matched.
+  string search_query = 7;
+  // Song metadata for lyrics lookup; each is empty when unknown. The server fills them from the
+  // yt-dlp info (`artist`/`artists`, `track`, `album`, `channel`/`uploader`) once it has extracted
+  // the track, and keeps them after the info itself is dropped. Values a client sends in
+  // EnqueueTracks (e.g. from Spotify) are kept and win over yt-dlp's. Each is trimmed and truncated to 200 chars (never rejected).
+  string artist = 8;
+  string track_name = 9;
+  string album = 10;
+  string channel = 11;      // uploader / channel name, the artist fallback for title parsing
+  // Where this track starts when it starts on its own (clamped like `EnqueueTracksRequest
+  // .start_position_ms`, which wins for the first track). Cleared once the track has started, so
+  // a later replay (previous, loop) starts from 0. 0 = from the beginning.
+  uint64 start_position_ms = 12;
+  // Drop the silence at the start of the stream (e.g. a black-screen MV intro), from wherever it
+  // starts. Cleared together with `start_position_ms`.
+  bool skip_leading_silence = 13;
+  // Open this track (paused) as soon as it is next in the queue, instead of shortly before the
+  // current track ends: for callers that will skip to it (the music quiz). Cleared together with
+  // `start_position_ms`.
+  bool open_early = 14;
+}
+
+message SearchRequest {
+  string query = 1;
+  uint32 limit = 2;         // 1..=10, default 5
+}
+
+message RelatedRequest {
+  string url = 1;           // a YouTube video URL (e.g. the track that is playing)
+  uint32 limit = 2;
+}
+
+message ResolveRequest {
+  string url = 1;
+  uint32 limit = 2;         // 1..=5000 entries for playlist URLs, default 100
+  // Background work (e.g. refreshing radio pools): waits for a free yt-dlp slot without queueing
+  // ahead of user requests, and uses at most one yt-dlp process at a time across all background
+  // calls (Warm included).
+  bool background = 3;
+}
+
+message WarmRequest {
+  repeated string urls = 1; // at most 20 per call; others are ignored
+}
+
+message ResolveResponse {
+  repeated TrackInfo tracks = 1;
+  string playlist_title = 2; // set for playlist URLs
+  uint32 skipped = 3;
+}
+
+message PrepareRequest {
+  repeated string urls = 1;
+}
+
+message PreparedTrack {
+  string url = 1;           // as requested
+  bool playable = 2;        // false: could not be extracted, live, or longer than the track limit
+  // When playable: what it plays (like `Resolve`: empty `id` and `requested_by`; metadata filled
+  // from the yt-dlp info).
+  TrackInfo track = 3;
+}
+
+message PrepareResponse {
+  repeated PreparedTrack tracks = 1; // one per requested URL, in request order
+}
+
+message SubtitlesRequest {
+  string url = 1;
+}
+
+message SubtitleTrack {
+  string lang = 1;
+  string name = 2;
+  string url = 3;
+  string ext = 4;
+}
+
+message SubtitlesResponse {
+  repeated SubtitleTrack tracks = 1;
+}
+
+message Limits {
+  uint32 max_queue = 1;              // 1..=5000
+  uint64 max_track_duration_ms = 2;  // 60 000..=86 400 000
+  uint32 max_playlist_tracks = 3;    // 1..=1000
+}
+
+message ServerInfo {
+  string version = 1;       // the music server's crate version
+  string ytdlp_version = 2; // `yt-dlp --version`, empty if unknown
+  Limits limits = 3;
+}
+
+message SetGuildOptionsRequest {
+  string guild_id = 1;
+  // EBU R128 loudness normalisation (ffmpeg loudnorm) for tracks started from now on.
+  bool loudnorm = 2;
+}
+
+message SearchResult {
+  string id = 1;
+  string title = 2;
+  string url = 3;
+  uint64 duration_ms = 4;   // 0 if unknown
+  string channel = 5;
+  string thumbnail_url = 6;
+}
+
+message SearchResponse {
+  repeated SearchResult results = 1;
+}
+
+message PlayResponse {
+  TrackInfo track = 1;      // the (first) track added
+  uint32 position = 2;      // 0 = starts now, otherwise 1-based position in queue
+  uint32 added = 3;         // 1 for a single track, N for a playlist
+  uint32 skipped = 4;       // playlist entries dropped (queue full, unavailable, too long)
+  string playlist_title = 5; // set for playlists
+}
+
+message SkipResponse {
+  TrackInfo skipped = 1;    // unset if nothing was playing
+}
+
+enum LoopMode {
+  LOOP_OFF = 0;
+  LOOP_TRACK = 1;
+  LOOP_QUEUE = 2;
+}
+
+message SetVolumeRequest {
+  string guild_id = 1;
+  uint32 volume = 2;        // percent, 0..=150
+}
+
+message SetLoopRequest {
+  string guild_id = 1;
+  LoopMode mode = 2;
+}
+
+message RemoveTrackRequest {
+  string guild_id = 1;
+  uint32 position = 2;
+}
+
+message RemoveTrackResponse {
+  TrackInfo removed = 1;
+}
+
+message MoveTrackRequest {
+  string guild_id = 1;
+  uint32 from = 2;
+  uint32 to = 3;
+}
+
+message MoveTrackResponse {
+  TrackInfo moved = 1;
+}
+
+message SeekRequest {
+  string guild_id = 1;
+  uint64 position_ms = 2;
+}
+
+message QueueSnapshot {
+  TrackInfo current = 1;    // unset if idle
+  repeated TrackInfo upcoming = 2;
+  bool paused = 3;
+  uint64 position_ms = 4;   // playback position of `current`
+  LoopMode loop_mode = 5;
+  uint32 volume = 6;        // percent
+}
+
+message ServerState {
+  string instance_id = 1;   // random per process start; a change means the server restarted
+  uint64 last_seq = 2;      // seq of the most recent event emitted
+  repeated GuildState guilds = 3;
+}
+
+message GuildState {
+  string guild_id = 1;
+  bool connected = 2;       // the server currently holds a voice connection for this guild
+  QueueSnapshot snapshot = 3;
+}
+
+message Event {
+  uint64 seq = 1;           // monotonically increasing across the server's lifetime
+  string guild_id = 2;
+  oneof kind {
+    TrackStarted track_started = 10;
+    TrackEnded track_ended = 11;
+    TrackError track_error = 12;
+    QueueEmpty queue_empty = 13;
+    StateChanged state_changed = 14;
+    QueueChanged queue_changed = 15;
+  }
+}
+
+message TrackStarted { TrackInfo track = 1; }
+
+message TrackEnded {
+  enum Reason { FINISHED = 0; SKIPPED = 1; STOPPED = 2; }
+  TrackInfo track = 1;
+  Reason reason = 2;
+}
+
+message TrackError {
+  TrackInfo track = 1;
+  string message = 2;       // user-safe summary; details go to server logs
+}
+
+message QueueEmpty {}
+
+// The upcoming queue changed: tracks added, removed or reordered.
+message QueueChanged {}
+
+// Pause/resume, loop mode or volume changed (drives the Now Playing message).
+message StateChanged {
+  bool paused = 1;
+  LoopMode loop_mode = 2;
+  uint32 volume = 3;
+}
