@@ -10,7 +10,7 @@
 
 ## Checklist
 
-- [ ] The checks in [CONTRIBUTING.md](https://github.com/CHENMENG-HAN/dcdj/blob/main/CONTRIBUTING.md#checks) pass for every package I touched.
+- [ ] The checks in [CONTRIBUTING.md](https://github.com/chenmmh/dcdj/blob/main/CONTRIBUTING.md#checks) pass for every package I touched.
 - [ ] Behavior changes come with tests.
 - [ ] New user-facing text is added in both `en` and `zh-TW`.
 - [ ] Docs are updated for changes to behavior, configuration or commands.

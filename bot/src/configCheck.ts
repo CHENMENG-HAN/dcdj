@@ -25,7 +25,7 @@ export interface CheckDeps {
 }
 
 /** FAQ entry for audio sites refusing to serve a host (common on data-center IP addresses). */
-const BLOCKED_FAQ = "https://github.com/CHENMENG-HAN/dcdj/blob/main/docs/faq.md#songs-fail-with-confirm-youre-not-a-bot-what-can-i-do";
+const BLOCKED_FAQ = "https://github.com/chenmmh/dcdj/blob/main/docs/faq.md#songs-fail-with-confirm-youre-not-a-bot-what-can-i-do";
 
 const ok = (text: string): CheckResult => ({ status: "ok", text });
 const warn = (text: string): CheckResult => ({ status: "warn", text });

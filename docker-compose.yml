@@ -7,7 +7,7 @@
 # network: port 50051 is deliberately NOT published to the host.
 services:
   music-server:
-    image: ghcr.io/chenmeng-han/dcdj-music-server:${DCDJ_VERSION:-latest}
+    image: ghcr.io/chenmmh/dcdj-music-server:${DCDJ_VERSION:-latest}
     restart: unless-stopped
     env_file: .env
     environment:
@@ -29,7 +29,7 @@ services:
       retries: 3
 
   bot:
-    image: ghcr.io/chenmeng-han/dcdj-bot:${DCDJ_VERSION:-latest}
+    image: ghcr.io/chenmmh/dcdj-bot:${DCDJ_VERSION:-latest}
     restart: unless-stopped
     env_file: .env
     environment:
