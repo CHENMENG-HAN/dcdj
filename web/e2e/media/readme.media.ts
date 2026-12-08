@@ -119,8 +119,8 @@ test('social preview card', async ({ page }) => {
     h1 span { color: #a593ff; }
     p { position: absolute; left: 80px; top: 410px; width: 520px; font-size: 25px; line-height: 1.4; color: #b9b9c6; }
     .shot { position: absolute; border-radius: 14px; box-shadow: 0 30px 80px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.08); }
-    .player { left: 690px; top: 70px; width: 720px; }
-    .quiz { left: 640px; top: 350px; width: 380px; }
+    .player { left: 660px; top: 80px; width: 580px; }
+    .quiz { left: 640px; top: 360px; width: 380px; }
   </style></head><body>
     <div class="mark"><img src="${icon}" alt=""></div>
     <h1>Listen together.<br><span>Guess together.</span></h1>
