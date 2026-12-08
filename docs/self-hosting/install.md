@@ -1,11 +1,11 @@
 # Install dcdj
 
-This guide runs dcdj with Docker Compose on a Linux host, using the published images. It takes about ten minutes.
+This guide runs dcdj with Docker Compose, using the published images: on Linux, or on Windows or macOS with Docker Desktop. It takes about ten minutes.
 
 ## What you need
 
 - A Linux machine that stays on: a home server, a NAS or a Raspberry Pi 4/5. The images are built for `amd64` and `arm64`. A cloud server (VPS) works too, but some audio sites refuse data-center IP addresses, so songs may not play from one. See the [FAQ](../faq.md#songs-fail-with-confirm-youre-not-a-bot-what-can-i-do).
-- [Docker Engine](https://docs.docker.com/engine/install/) with the Compose plugin (`docker compose version` should print a version).
+- [Docker Engine](https://docs.docker.com/engine/install/) with the Compose plugin on Linux, or [Docker Desktop](https://docs.docker.com/desktop/) on Windows and macOS (see [below](#windows-and-macos-docker-desktop)). `docker compose version` should print a version.
 - A Discord application with a bot token. See [Set up the Discord application](../getting-started/discord-setup.md).
 
 dcdj only makes outgoing connections, to Discord and to the sites it plays audio from. You don't need to open any inbound port, unless you expose the web console yourself.
@@ -21,11 +21,19 @@ dcdj is light. On a home server it uses, while idle:
 
 Plan for **1 GB of RAM** and **1 CPU core** for a handful of servers, and about **2 GB of disk** for the images. Each song is downloaded while it plays, and audio goes out to Discord at 128 kbps: about 60 MB per hour of playback per voice channel.
 
-Windows and macOS with Docker Desktop work too, with the same commands.
+### Windows and macOS (Docker Desktop)
+
+dcdj runs the same way under Docker Desktop, with a few differences from a Linux server:
+
+- On Windows, Docker Desktop needs the WSL 2 backend, which is the default. Run the commands below in PowerShell.
+- In Docker Desktop's **Settings > General**, turn on **Start Docker Desktop when you sign in to your computer**. dcdj then starts again after a reboot, once you sign in.
+- dcdj goes offline while the computer sleeps or nobody is signed in. That is fine for trying dcdj out or for a desktop that stays on at home; for a bot that is always on, a Linux machine is a better fit.
 
 ## 1. Get the files
 
 dcdj needs only two files: `docker-compose.yml`, and `.env` for your settings, which starts as a copy of `.env.example`.
+
+**Linux / macOS**
 
 ```sh
 mkdir dcdj && cd dcdj
@@ -33,16 +41,25 @@ curl -fsSLO https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/docker-comp
 curl -fsSL https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/.env.example -o .env
 ```
 
-On Windows, run these in PowerShell as `curl.exe`. Or clone the repository instead, which also lets `git pull` update `docker-compose.yml` later:
+**Windows (PowerShell)**
+
+```powershell
+mkdir dcdj; cd dcdj
+curl.exe -fsSLO https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/docker-compose.yml
+curl.exe -fsSL https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/.env.example -o .env
+```
+
+Or clone the repository instead, which also lets `git pull` update `docker-compose.yml` later. This works on every platform:
 
 ```sh
-git clone https://github.com/CHENMENG-HAN/dcdj.git && cd dcdj
+git clone https://github.com/CHENMENG-HAN/dcdj.git
+cd dcdj
 cp .env.example .env
 ```
 
 ## 2. Fill in `.env`
 
-Open `.env` in a text editor and fill in the one required value:
+Open `.env` in a text editor (`nano .env` on Linux and macOS, `notepad .env` on Windows) and fill in the one required value:
 
 ```sh
 DISCORD_TOKEN=your-bot-token

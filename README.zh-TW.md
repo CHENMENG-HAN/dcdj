@@ -45,7 +45,7 @@
 
 你需要：
 
-- 一台一直開著、裝好 [Docker](https://docs.docker.com/engine/install/) 的機器：家用伺服器、NAS、Raspberry Pi 4/5，或裝了 Docker Desktop 的桌機。
+- 一台一直開著、裝好 [Docker](docs/self-hosting/install.md#what-you-need) 的機器：家用伺服器、NAS、Raspberry Pi 4/5，或裝了 Docker Desktop 的桌機。
 - 一個 Discord Bot token。[五分鐘建立一個](docs/getting-started/discord-setup.md)（英文）。
 
 > [!TIP]
@@ -53,13 +53,27 @@
 
 ### 1. 讓 Bot 出聲（約 10 分鐘）
 
+下載 dcdj 需要的兩個檔案，並打開 `.env`：
+
+**Linux / macOS**
+
 ```sh
 mkdir dcdj && cd dcdj
 curl -fsSLO https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/docker-compose.yml
 curl -fsSL https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/.env.example -o .env
+nano .env
 ```
 
-打開 `.env`，把 Bot token 貼在 `DISCORD_TOKEN=` 後面。只需要設定這一項。接著啟動 dcdj 並檢查：
+**Windows（PowerShell）**
+
+```powershell
+mkdir dcdj; cd dcdj
+curl.exe -fsSLO https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/docker-compose.yml
+curl.exe -fsSL https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/.env.example -o .env
+notepad .env
+```
+
+把 Bot token 貼在 `DISCORD_TOKEN=` 後面並存檔。只需要設定這一項。接著啟動 dcdj 並檢查，每個平台的指令都一樣：
 
 ```sh
 docker compose up -d
@@ -67,6 +81,8 @@ docker compose run --rm bot check-config
 ```
 
 `check-config` 最後應該顯示 `All checks passed.`。接著[邀請 Bot](docs/getting-started/discord-setup.md#3-invite-the-bot-to-your-server)、進語音頻道，用歌名或網址執行 `/play`。
+
+卡住了，或想知道細節（安裝 Docker、開機自動啟動、固定版本、從原始碼建置）？請看[完整安裝指南](docs/self-hosting/install.md)（英文）。
 
 ### 2. 打開網頁控制台（再 5 分鐘）
 
