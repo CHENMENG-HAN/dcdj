@@ -1,82 +1,82 @@
-# 電台（M24）
+# Radio (M24)
 
-> 重做版，取代 2026-12-01 移除的 M16 電台。實作位置：`music-server/src/{player,source}.rs`、`bot/stations.json`、`bot/src/radio/`（`radio.ts` 播放與背景工作、`store.ts` SQLite、`stations.ts` 設定檔）、`web/src/ui/{RadioCard,RadioMenu,StationIcon}.tsx`、`web/src/hooks/useRadioStations.ts`、`web/src/lib/radio.ts`
-> API：`GET /api/radio/stations`、`PUT /api/g/:id/radio`（`{ stationId }`）、`DELETE /api/g/:id/radio`；SSE `state.radio = { stationId } | null`。
-> 第一優先是**流暢**，其次才是「有趣」與「沉浸」。任何功能若會破壞下方效能預算，就不做。
+> A rebuild that replaces the M16 radio removed on 2026-12-01. Implementation: `music-server/src/{player,source}.rs`, `bot/stations.json`, `bot/src/radio/` (`radio.ts` playback and background work, `store.ts` SQLite, `stations.ts` config file), `web/src/ui/{RadioCard,RadioMenu,StationIcon}.tsx`, `web/src/hooks/useRadioStations.ts`, `web/src/lib/radio.ts`
+> API: `GET /api/radio/stations`, `PUT /api/g/:id/radio` (`{ stationId }`), `DELETE /api/g/:id/radio`; SSE `state.radio = { stationId } | null`.
+> **Smoothness** comes first; "fun" and "immersion" come second. Any feature that would break the performance budget below is not built.
 
-## 效能預算（驗收標準）
+## Performance budget (acceptance criteria)
 
-在 Docker 部署環境，每台開台 10 次，P50 必須全數達標：
+In a Docker deployment, starting each station 10 times, every P50 must be met:
 
-| 指標 | 預算 | 量測來源 |
+| Metric | Budget | Measured by |
 |---|---|---|
-| 點擊 → 第一個聲音 | ≤ 2 s | bot `radio start` 計時 + music-server `startup_ms` |
-| 歌與歌之間靜音 | ≤ 300 ms | music-server `gap_ms` |
-| 切台（電台歌 → 新台第一首出聲） | ≤ 2 s | 同「點擊 → 第一個聲音」 |
-| 點擊 → UI 回饋 | ≤ 100 ms | 樂觀更新，不等 HTTP / SSE |
-| 壞歌被跳過 | ≤ 3 s | music-server `TrackError` 事件時間 |
+| Click → first sound | ≤ 2 s | bot `radio start` timing + music-server `startup_ms` |
+| Silence between tracks | ≤ 300 ms | music-server `gap_ms` |
+| Switching stations (radio track → first sound of the new station) | ≤ 2 s | same as "click → first sound" |
+| Click → UI feedback | ≤ 100 ms | optimistic update, without waiting for HTTP / SSE |
+| Broken track skipped | ≤ 3 s | music-server `TrackError` event time |
 
-## 舊版（M16）的教訓
+## Lessons from the old version (M16)
 
-舊版慢在「關鍵路徑上等 yt-dlp」：冷啟動 await 整個播放清單展開、第一首要現場做完整 extraction、切台要等當前曲播完、`moveTrack` 讓預取失效、每次補歌 4 次以上 gRPC 往返。複雜度則來自四種來源（電台／歌單／收藏／他人收藏）、SQLite 持久化電台狀態、站台管理 UI 與多層併發控制。新版逐一移除這些來源。
+The old version was slow because it "waited on yt-dlp in the critical path": a cold start awaited expanding the whole playlist, the first track needed a full extraction on the spot, switching stations waited for the current track to finish, `moveTrack` invalidated prefetching, and every refill took 4+ gRPC round trips. Its complexity came from four sources (radio / playlists / liked songs / others' liked songs), radio state persisted in SQLite, a station management UI, and several layers of concurrency control. The new version removes each of these.
 
-## 範圍
+## Scope
 
-- **只有內建類別台**：華語流行、J-pop、K-pop、西洋流行、Lo-fi、Chill／爵士、Anime，共 7 台。
-- 定義在靜態 JSON 檔（`id`、雙語名稱、2–3 個配色、Phosphor 圖示名、1–2 個 YouTube 播放清單 URL）。**不內建任何播放清單**：repo 只附 `bot/stations.example.json`（7 台的名稱、配色、圖示與佔位來源），部署者複製後填入自己的播放清單，放在 `bot/stations.json` 或以 `RADIO_STATIONS_FILE` 指向它。沒有檔案時電台關閉（網頁隱藏電台區塊）；`RADIO_STATIONS_FILE` 指向的檔案不存在或格式錯誤時 bot 拒絕啟動。**沒有管理 UI**。
-- 電台池與黑名單表走一般 migration（M24）。移除 M16／M22（公開前的舊版）時從清單中段刪掉了 3 筆 migration（舊索引 9、14、15），`Database` 開啟時若偵測到舊的 `radio_stations` 表，會以 `legacyUserVersion` 把 `user_version` 換算回現行編號，並在同一個 transaction 刪除 `radio_stations`、`guild_radio`、`quiz_stats`。
-- 只在網頁控制台提供；**不新增 Discord 指令**。
-- 不做：歌單／收藏當電台播、調頻器 UI、Discord 播報、DJ 語音串場（TTS）。
+- **Built-in genre stations only**: Mandopop, J-pop, K-pop, Western pop, Lo-fi, Chill / Jazz, and Anime — 7 stations.
+- Defined in a static JSON file (`id`, bilingual names, 2–3 colors, a Phosphor icon name, 1–2 YouTube playlist URLs). **No playlists are built in**: the repo ships only `bot/stations.example.json` (the 7 stations' names, colors, icons, and placeholder sources). Deployers copy it, fill in their own playlists, and put it at `bot/stations.json` or point `RADIO_STATIONS_FILE` at it. Without the file, radio is off (the web hides the radio section); if `RADIO_STATIONS_FILE` points to a missing or malformed file, the bot refuses to start. **There is no management UI.**
+- The station pool and blacklist tables use regular migrations (M24). Removing M16 / M22 (the pre-release versions) deleted 3 migrations from the middle of the list (old indexes 9, 14, 15). When `Database` opens and finds the old `radio_stations` table, it uses `legacyUserVersion` to map `user_version` back to the current numbering and, in the same transaction, drops `radio_stations`, `guild_radio`, and `quiz_stats`.
+- Available only in the web console; **no new Discord commands**.
+- Not built: playing playlists / liked songs as radio, a tuner dial UI, Discord announcements, DJ voice links (TTS).
 
-## 播放模型：虛擬尾巴
+## Playback model: the virtual tail
 
-- 電台是每個伺服器的一種**模式**（`state.radio = { stationId } | null`），開啟時暫停 autoplay，關閉後回到伺服器原本的 autoplay 設定。
-- 電台歌**不預先塞進佇列**：bot 只在佇列空出來時，把「下一首電台歌」排到佇列最前面（永遠最多 1 首），不再 `moveTrack`。
-- 手動點的歌照常進佇列且優先；佇列播完才回到電台。
-- 電台歌的 `requested_by` 為 `radio:<電台 id>`（M24 早期的歷史只有 `radio`）：寫入歷史、計入歌曲排行，但**不算點歌者**（與 `autoplay` 相同規則）；網頁的歷史、最近播過與佇列都以台名顯示點歌者。
-- **切台**：當前若是電台歌就立刻以新台的開場曲取代（`PLACEMENT_NOW`）；當前若是手動點的歌則不打斷，播完後接新台。
-- **結束**：idle leave、手動停止或清空佇列即關閉電台；bot 重啟後**不恢復**電台（電台模式只在記憶體）。
-- **權限**：開台／切台／關台與播放、跳過相同（DJ 模式開啟時限 DJ）。
+- Radio is a per-server **mode** (`state.radio = { stationId } | null`). Turning it on pauses autoplay; turning it off returns to the server's own autoplay setting.
+- Radio tracks are **not pre-loaded into the queue**: only when the queue runs out does the bot put "the next radio track" at the front of the queue (never more than 1), with no more `moveTrack`.
+- Manually requested tracks enter the queue as usual and take priority; radio resumes when the queue is done.
+- A radio track's `requested_by` is `radio:<station id>` (early M24 history has only `radio`): it's written to history and counts toward top songs, but **not as a requester** (same rule as `autoplay`). The web's history, recently played, and queue show the station name as the requester.
+- **Switching stations**: if the current track is a radio track, it's replaced immediately by the new station's opening track (`PLACEMENT_NOW`); if it's a manually requested track, it isn't interrupted and the new station follows it.
+- **Ending**: idle leave, a manual stop, or clearing the queue turns radio off; radio is **not restored** after a bot restart (radio mode lives only in memory).
+- **Permissions**: starting / switching / stopping a station follows the same rules as play and skip (DJ-only when DJ mode is on).
 
-## 抽歌
+## Picking tracks
 
-- **電台池**：bot 啟動時在背景以 `Resolve`（`background: true`）展開每台的播放清單，寫入 SQLite（只存影片 ID、標題、長度、封面）；每 6–12 小時背景更新，失敗沿用舊池。**開台只讀 SQLite，永不在關鍵路徑等 yt-dlp。**
-- **建池過濾**：直播、超過 10 分鐘、長度未知、`[Deleted video]` / `[Private video]` 一律剔除。
-- **洗牌袋**：每伺服器 × 每台一個記憶體洗牌袋，整袋播完才重洗；同時跳過該伺服器最近 50 筆歷史。
-- **兩種失敗**：
-  - **準備時就失敗**（還沒開播就在佇列前端被移除，多為地區限制、已刪除、版權封鎖）：默默跳過、黑名單 30 天，**不計入斷路器**。連續超過 5 首時視為外部故障：不再拉黑，下一首等 30 秒再抽，避免掏空電台池或讓 yt-dlp 空轉。
-  - **開播後才失敗**：黑名單 7 天，計入斷路器。
-- **斷路器**：同一伺服器連續 3 首電台歌開播後失敗（中間沒有任何一首播完或被跳過）時，判定為外部故障，自動關閉該伺服器的電台，第 3 首不列入黑名單。
-- **YouTube 封鎖**（`TrackError.message` 為 YouTube 封鎖訊息）：不是歌的問題，直接關閉電台、不拉黑、不再補歌，避免冷卻期間反覆失敗。
-- **不打擾**：電台歌的失敗不發網頁通知、也不在 Discord 發「無法播放」訊息。
-- **來源變更**：電台池記錄建池時的播放清單；`stations.json` 換了來源時，下一次背景檢查（≤ 5 分鐘）就重建，並清掉舊池的洗牌袋與開場曲。
-- **選清單的標準**：不只確認清單存在與單曲 ≤ 10 分鐘，還要抽樣完整解析（不加 `--flat-playlist`）確認能播。官方唱片公司上傳的動畫 OP／ED 常鎖日本地區，實測 30～60% 無法播放。
+- **Station pool**: at bot startup, each station's playlists are expanded in the background with `Resolve` (`background: true`) and written to SQLite (video ID, title, length, and cover only); refreshed in the background every 6–12 hours, keeping the old pool on failure. **Starting a station only reads SQLite and never waits on yt-dlp in the critical path.**
+- **Pool filtering**: live streams, tracks over 10 minutes, unknown lengths, and `[Deleted video]` / `[Private video]` are always dropped.
+- **Shuffle bag**: one in-memory shuffle bag per server × station, reshuffled only after the whole bag has played; the server's last 50 history entries are also skipped.
+- **Two kinds of failure**:
+  - **Fails during preparation** (removed from the front of the queue before playing, usually region locks, deletions, or copyright blocks): skipped silently and blacklisted for 30 days, **not counted by the circuit breaker**. More than 5 in a row is treated as an external outage: no more blacklisting, and the next pick waits 30 seconds, so the pool isn't drained and yt-dlp doesn't spin.
+  - **Fails after starting**: blacklisted for 7 days and counted by the circuit breaker.
+- **Circuit breaker**: when 3 radio tracks in a row fail after starting on the same server (with none finishing or being skipped in between), it's treated as an external outage and that server's radio is turned off automatically; the 3rd track is not blacklisted.
+- **YouTube block** (`TrackError.message` is the YouTube block message): not a track problem, so radio is turned off right away with no blacklisting and no more refills, avoiding repeated failures during the cooldown.
+- **Stay quiet**: radio track failures don't produce web notices or "can't play" messages in Discord.
+- **Source changes**: the station pool records the playlists it was built from; when `stations.json` changes a source, the next background check (≤ 5 minutes) rebuilds it and clears the old pool's shuffle bags and opening track.
+- **Choosing playlists**: besides checking that the playlist exists and tracks are ≤ 10 minutes, sample a few tracks with a full resolve (without `--flat-playlist`) to confirm they play. Anime OP / ED uploads from official labels are often Japan-only; in testing, 30–60% couldn't play.
 
-## 預熱與預取
+## Warming and prefetching
 
-- **開場曲**：每台常駐一首「下一次開台要播的第一首」，bot 在背景呼叫 `Warm`，讓 music-server 先跑好 `yt-dlp -j` 並快取 info（4 小時 TTL 內有效）。開台時第一首跳過 extraction 直接串流；開場曲被用掉後立刻抽下一首並預熱。
-- **下一首**：電台的下一首在當前曲開始時就排到佇列最前面，由 music-server 既有的 `prepare_front` 先取得 info，再於結束前 `PREFETCH_LEAD` 開好暫停中的 handle。
-- **music-server 預取補強**（一般播放同樣受益）：
-  - 預取觸發後若佇列前端改變，對新的前端重新預取，而不是放棄。
-  - 太短的歌（剩餘時間不足預取提前量）一開始就預取。
-  - 曲長未知時，從已取得的 info 補上曲長再排程預取。
-- **背景工作讓路**：`Warm` 與背景 `Resolve` 合計最多同時佔用 1 個 yt-dlp 名額（預設共 4 個），且只在有空閒名額時才取用、不在 semaphore 排隊，因此不會排在之後才到的使用者請求前面。
+- **Opening track**: each station always has "the first track for the next start", and the bot calls `Warm` in the background so music-server runs `yt-dlp -j` ahead of time and caches the info (valid within the 4-hour TTL). Starting the station streams the first track without extraction; once the opening track is used, the next one is picked and warmed right away.
+- **Next track**: the station's next track goes to the front of the queue as soon as the current track starts; music-server's existing `prepare_front` fetches its info, then opens a paused handle `PREFETCH_LEAD` before the current track ends.
+- **music-server prefetch improvements** (regular playback benefits too):
+  - If the front of the queue changes after prefetching started, it prefetches the new front instead of giving up.
+  - Tracks too short for the prefetch lead are prefetched right at the start.
+  - When the track length is unknown, it's filled in from the fetched info before scheduling the prefetch.
+- **Background work yields**: `Warm` and background `Resolve` together use at most 1 yt-dlp slot at a time (out of 4 by default), and only take a slot when one is free instead of queueing on the semaphore, so they never get ahead of user requests that arrive later.
 
-## 壞歌快速跳過
+## Fast skipping of broken tracks
 
-- `EnqueueTracks.start_timeout_ms`：電台歌以 3 秒開播逾時取代預設 20 秒，逾時不重試。
-- 電台歌若在 `prepare_front` 就無法取得 info，直接自佇列移除並發出 `TrackError`，不等輪到它才失敗。
+- `EnqueueTracks.start_timeout_ms`: radio tracks use a 3-second start timeout instead of the default 20 seconds, with no retry on timeout.
+- If a radio track's info can't be fetched in `prepare_front`, it's removed from the queue right away with a `TrackError`, instead of failing only when its turn comes.
 
-## 網頁呈現
+## Web presentation
 
-- 首頁新增「電台」卡片列（預設排第一，`homeOrder` 新增 `radio`；舊的排序缺少的區塊由前後端補在最後）：每台以配色漸層 + 圖示呈現（不載入外部圖片）；點一下開台，再點正在播的台則關閉。
-- 播放列右區有電台控制：關閉時為電台圖示鈕（開選單選台），開啟時為「電台圖示 + 台名」膠囊並暫時取代自動播放鈕（收聽人數已在播放列的聽眾頭像堆疊顯示，膠囊不重複）；全螢幕也顯示膠囊。
-- 電台清單（`GET /api/radio/stations`）整個頁面只抓一次；有台還在準備中時，視窗重新取得焦點會再抓。
-- 播放電台歌時，全螢幕背景特效改用電台配色。
-- 開台、切台、關台採**樂觀更新**，失敗還原並 Toast。
-- SSE 只多一個小欄位 `state.radio`；此次不做 M13 差異更新，完成後以量測決定是否提前。
+- The home page gets a "Radio" card row (first by default; `homeOrder` gains `radio`, and sections missing from an old order are appended at the end by both backend and frontend): each station is shown as a color gradient + icon (no external images); click to start, click the playing station again to stop.
+- The right side of the player bar has radio controls: when off, a radio icon button (opens the station menu); when on, a "station icon + name" pill that temporarily replaces the autoplay button (the listener count is already shown by the player bar's avatar stack, so the pill doesn't repeat it); full screen shows the pill too.
+- The station list (`GET /api/radio/stations`) is fetched once per page; while a station is still being prepared, it's fetched again when the window regains focus.
+- While a radio track plays, the full-screen background effect uses the station colors.
+- Starting, switching, and stopping use **optimistic updates**, rolling back with a toast on failure.
+- SSE gains only one small field, `state.radio`; M13 delta updates are not part of this, and measurements will decide whether to pull them forward.
 
-## 量測
+## Measurements
 
-- music-server：每首歌開播記錄 `startup_ms`（開始開啟 → Songbird `Playable`）、`prefetched`，以及與上一首結束的 `gap_ms`。
-- bot：記錄開台／切台 API 從收到請求到 `TrackStarted` 的時間。
+- music-server: for each track start, records `startup_ms` (start opening → Songbird `Playable`), `prefetched`, and `gap_ms` since the previous track ended.
+- bot: records the time from receiving a start / switch station API request to `TrackStarted`.

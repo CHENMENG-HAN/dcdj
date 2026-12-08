@@ -1,32 +1,32 @@
-# 播放歷史、排行榜與首頁區塊（M8 / M14 / M15 / M19）
+# Play history, charts, and home sections (M8 / M14 / M15 / M19)
 
-> 實作位置：`bot/src/plays.ts`、`bot/src/history.ts`、`bot/src/database.ts`（歷史與排行查詢）、`web/src/features/home/`、`web/src/features/charts/`、`web/src/features/history/`
+> Implementation: `bot/src/plays.ts`, `bot/src/history.ts`, `bot/src/database.ts` (history and chart queries), `web/src/features/home/`, `web/src/features/charts/`, `web/src/features/history/`
 
-## 播放歷史與佇列還原
+## Play history and queue restore
 
-- **歷史紀錄（`history`）**：每次 `TrackStarted` 寫入一筆（Spotify 曲目記錄實際播放的 YouTube URL），每伺服器保留最新 **1000 筆**。網頁端支援「全部 / 我點的」篩選與游標分頁。
-- **佇列還原（`saved_queue`）**：
-  - 播放期間定期更新快照；主動停止或自然播完時清除。
-  - 獨自在頻道超時離開或 `music-server` 重啟時保留 24 小時供恢復（若 `music-server` 重啟且快照在 2 分鐘內、原頻道仍有真人，Bot 會自動無縫還原）。
-  - 開始新播放會直接捨棄舊快照（不合併）。
+- **History (`history`)**: one entry per `TrackStarted` (Spotify tracks record the YouTube URL actually played); each server keeps the latest **1000 entries**. The web supports an "All / Mine" filter and cursor pagination.
+- **Queue restore (`saved_queue`)**:
+  - The snapshot is updated periodically during playback and cleared on an explicit stop or when playback finishes naturally.
+  - When the bot leaves after being alone in the channel too long, or `music-server` restarts, the snapshot is kept for 24 hours for restoring (if `music-server` restarted, the snapshot is under 2 minutes old, and the original channel still has humans, the bot restores it automatically and seamlessly).
+  - Starting new playback discards the old snapshot (no merging).
 
-## 伺服器排行榜（`plays`）
+## Server charts (`plays`)
 
-- **為何獨立於 `history`**：`history` 只留 1000 筆不足以統計長期排行；`plays` 不設筆數上限，並在初始遷移時匯入既有歷史。
-- **有效播放判定（`bot/src/plays.ts` 純狀態機）**：
-  - 追蹤每首歌的開始時間與暫停累計，結束時計算實際收聽時間 `listened`。
-  - 僅在自然播完（`FINISHED`）或 `listened >= min(30 秒, 歌長的一半)`（未知長度則為 30 秒）時寫入一筆；Bot 重啟當下正在播的那首不計。
-  - 循環播放每播完一次各計一次。
-- **排行規則**：
-  - 滾動區間：本週（7 天）、本月（30 天）、全部（不限），採標準競賽排名（1、1、3），上限 50 名。
-  - **歌曲排行**計入所有有效播放（含自動播放）；**點歌者排行**排除 `autoplay`，且伺服器設定可關閉點歌者排行（關閉時 API 回 404 並隱藏分頁）。
+- **Why it's separate from `history`**: `history` keeps only 1000 entries, which isn't enough for long-term charts; `plays` has no row limit, and the initial migration imported existing history.
+- **Qualifying play (`bot/src/plays.ts`, a pure state machine)**:
+  - Tracks each song's start time and accumulated pause time, and computes the actual listening time `listened` at the end.
+  - A row is written only when the track finished naturally (`FINISHED`) or `listened >= min(30 s, half the track length)` (30 s when the length is unknown); the track playing when the bot restarts is not counted.
+  - With looping, every completed play counts once.
+- **Chart rules**:
+  - Rolling windows: this week (7 days), this month (30 days), all time. Standard competition ranking (1, 1, 3), up to 50 entries.
+  - **Top songs** count all qualifying plays (including autoplay); **top requesters** exclude `autoplay`, and a server setting can turn requester charts off (the API then returns 404 and the tab is hidden).
 
-## 首頁與個人化區塊排序
+## Home page and personalized section order
 
-- 首頁（`/g/:id`）透過單一 `GET /api/g/:id/home` 聚合各列卡片，預設順序為：
-  1. 喜歡的歌曲（最新 12 首）
-  2. 伺服器的公開歌單（含公開的喜歡的歌曲）
-  3. 我的歌單（首位固定置頂「喜歡的歌曲」卡片）
-  4. 本週熱門（前 10 名）
-  5. 最近播過（依 `url` 去重最新 12 首）
-- 無內容的列自動隱藏；支援拖曳把手與鍵盤 `↑ / ↓` 調整順序、隱藏個別區塊與一鍵重設，偏好同步存於 `localStorage` 與 `user_prefs`（未知的舊區塊 ID 會自動忽略）。
+- The home page (`/g/:id`) aggregates all card rows through a single `GET /api/g/:id/home`. The default order is:
+  1. Liked songs (latest 12)
+  2. Server's shared playlists (including shared liked songs)
+  3. My playlists (with a pinned "Liked Songs" card first)
+  4. Trending this week (top 10)
+  5. Recently played (latest 12, deduplicated by `url`)
+- Empty rows are hidden automatically. Sections can be reordered with drag handles or the keyboard `↑ / ↓`, hidden individually, or reset in one click. The preference is synced to `localStorage` and `user_prefs` (unknown old section IDs are ignored).

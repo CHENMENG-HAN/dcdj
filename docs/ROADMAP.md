@@ -1,55 +1,55 @@
 # dcdj Roadmap
 
-> 產品目標：做成開源、任何人都能自行部署的 Discord 音樂機器人。網頁控制台是主要介面，Discord 指令只補基本需求。
-> 優先順序：**聽歌體驗 > 網頁控制台 > 社交協作 > 維運**。
-> 系統架構見 [`ARCHITECTURE.md`](ARCHITECTURE.md)，前端設計系統見 [`web/DESIGN.md`](../web/DESIGN.md)。
+> Product goal: an open-source Discord music bot that anyone can self-host. The web console is the primary interface; Discord commands cover only the basics.
+> Priorities: **listening experience > web console > social features > operations**.
+> See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the system architecture and [`web/DESIGN.md`](../web/DESIGN.md) for the frontend design system.
 
-## 產品核心決策
+## Core product decisions
 
-- **語言**：網頁與 Discord 皆支援 `en` 與 `zh-TW`。
-- **部署**：透過 GHCR image + `docker-compose.yml` + `.env` + 文件，不做設定精靈；授權採 MIT。
-- **持久化**：SQLite 由 `bot` 擁有並掛 Docker volume，`music-server` 維持無狀態。
-- **權限**：預設與 Bot 同語音頻道即可控制，伺服器可選配 DJ 身分組限制破壞性操作。
-- **可選整合**：Spotify 連結（metadata 轉 YouTube 搜尋）與 yt-dlp cookies 皆為可選。
-- **Discord 指令界線**：新增指令僅限基本操作（`/previous`、`/clear`、`/play next:true`、`/playlist play`）；歌單管理、設定、歷史與排行只在網頁。
+- **Languages**: both the web console and Discord support `en` and `zh-TW`.
+- **Deployment**: GHCR images + `docker-compose.yml` + `.env` + docs; no setup wizard. Licensed under MIT.
+- **Persistence**: `bot` owns SQLite on a Docker volume; `music-server` stays stateless.
+- **Permissions**: by default anyone in the bot's voice channel can control playback; a server can optionally restrict destructive actions to a DJ role.
+- **Optional integrations**: Spotify links (metadata turned into a YouTube search) and yt-dlp cookies are both optional.
+- **Discord command boundary**: new commands are limited to basic operations (`/previous`, `/clear`, `/play next:true`, `/playlist play`); playlist management, settings, history, and charts live only on the web.
 
-## 規劃中
+## Planned
 
-| # | 名稱 | 目標內容 | 依賴 |
+| # | Name | Scope | Depends on |
 |---|---|---|---|
-| M13 | 差異更新 | SSE 由完整 `state` 改為增量差異推送（原 M5c） | — |
-| M25c | 猜歌（派對多模式） | 綜藝大亂鬥（Party Mix 隨機事件＋抽卡橫幅）、生存淘汰戰（3 顆愛心）、紅藍組隊對抗、漸進線索、歌詞填空題、開局預設卡與大廳免解散改設定 | M25b |
-| M25d | 猜歌（即時社交） | 浮動表情反應（含觀戰者）、即時高光播報條、Discord 結算摘要升級 | M25c |
+| M13 | Delta updates | SSE pushes incremental diffs instead of the full `state` (formerly M5c) | — |
+| M25c | Quiz (party modes) | Party Mix (random per-round events + card-draw banner), Survival (3 hearts), red vs. blue Team Battle, progressive hints, lyric fill-in questions, preset cards at setup, and changing settings in the lobby without disbanding | M25b |
+| M25d | Quiz (live social) | Floating emoji reactions (spectators included), live highlight ticker, richer Discord results summary | M25c |
 
-實作順序：M25c → M25d → M13。新的功能提案或想法請開 feature request issue。
+Order: M25c → M25d → M13. For new feature proposals or ideas, open a feature request issue.
 
-## 已完成
+## Done
 
-| # | 名稱 | 摘要 | 專題文件 |
+| # | Name | Summary | Spec |
 |---|---|---|---|
-| M6 | i18n 基礎 | 網頁與 Discord 雙語（`en` / `zh-TW`） | — |
-| M7 | 播放基本功 | 插播 / 立即播放 / 清空佇列附復原；解析提速；Spotify 連結延遲比對 | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
-| M8 | 儲存與歷史 | SQLite 遷移、每伺服器 1000 筆歷史、Spotify 式上一首、佇列快照還原 | [`charts-and-history.md`](features/charts-and-history.md) |
-| M9 | 三層設定 | 個人 / 伺服器 / 系統設定頁、DJ 模式、Autoplay（YouTube Mix）、loudnorm | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
-| M10 | 歌單 | 跨伺服器個人歌單、拖曳排序、佇列存歌單、URL 匯入、`/playlist play` | [`playlists-and-favorites.md`](features/playlists-and-favorites.md) |
-| M11 | 同步歌詞 | LRCLIB 同步歌詞代抓、比對與 SQLite 快取 | [`lyrics.md`](features/lyrics.md) |
-| M12 | 開源發布 | MIT 授權、GHCR 多架構 image 與 tag 發布流程、設定檢查（`check-config`）、英文自架文件、`CONTRIBUTING.md`、`SECURITY.md`、issue 範本 | [`docs/README.md`](README.md) |
-| M14 | 公開歌單與首頁 | 指定伺服器公開歌單（唯讀檢視／播放／複製）與首頁卡片列 | [`playlists-and-favorites.md`](features/playlists-and-favorites.md) |
-| M15 | 伺服器排行榜 | 獨立 `plays` 表（30 秒或過半計次）、歌曲／點歌者排行、本週熱門 | [`charts-and-history.md`](features/charts-and-history.md) |
-| M17 | 全螢幕特效 | 封面五色 k-means 取色、六種背景風格、自動對比遮罩 | [`web/DESIGN.md`](../web/DESIGN.md) |
-| M18 | 個人收藏 | 跨伺服器「喜歡的歌曲」、全站一鍵愛心、公開分享與復原 | [`playlists-and-favorites.md`](features/playlists-and-favorites.md) |
-| M19 | 首頁區塊自訂排序 | 拖曳與鍵盤調整首頁區塊順序、隱藏個別區塊、跨裝置同步 | [`charts-and-history.md`](features/charts-and-history.md) |
-| M20 | 歌詞進階 | YouTube 人工字幕（CC）自動補位、多語系來源切換與錯誤回報 | [`lyrics.md`](features/lyrics.md) |
-| M21 | 一起聽 | 全螢幕「聽眾」分頁與即時在線聽眾名單（DJ / 網頁中標示） | [`room-presence.md`](features/room-presence.md) |
-| M23 | 房間在場與即時動態 | 全螢幕房間膠囊、左下角浮動動態條、播放列頭像堆疊與 20 筆房間動態 | [`room-presence.md`](features/room-presence.md) |
-| M24 | 電台（重做） | 7 個內建類別台（靜態 `stations.json`）、虛擬尾巴播放模型、SQLite 電台池與開場曲預熱、預取補強與壞歌快速跳過（取代已移除的 M16） | [`radio.md`](features/radio.md) |
-| M25a | 猜歌（核心） | 四選一核心迴圈、伺服器計時與速度／連對計分、大廳預先解析與備用歌、副歌以歌詞定位、揭曉動畫與結算、防劇透、長期戰績；music-server 起播位置／跳過靜音／`Prepare` RPC | [`quiz.md`](features/quiz.md) |
-| M25b | 猜歌（題型＋沉浸劇院） | 獨立「猜歌名／猜歌手」題型、全視窗猜歌劇院（`QuizTheater`）、Web Audio UI 音效、結算亮點與「存成歌單」；道具與出題者模式僅保留於 bot 端，網頁不提供 | [`quiz.md`](features/quiz.md) |
+| M6 | i18n foundation | Bilingual web and Discord (`en` / `zh-TW`) | — |
+| M7 | Playback basics | Play next / play now / clear queue with undo; faster resolving; lazy Spotify link matching | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
+| M8 | Storage and history | SQLite migrations, 1000-entry history per server, Spotify-style previous, queue snapshot restore | [`charts-and-history.md`](features/charts-and-history.md) |
+| M9 | Three-tier settings | Personal / server / instance settings pages, DJ mode, Autoplay (YouTube Mix), loudnorm | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
+| M10 | Playlists | Cross-server personal playlists, drag-to-reorder, save queue as playlist, URL import, `/playlist play` | [`playlists-and-favorites.md`](features/playlists-and-favorites.md) |
+| M11 | Synced lyrics | LRCLIB synced lyrics proxy, matching, and SQLite cache | [`lyrics.md`](features/lyrics.md) |
+| M12 | Open-source release | MIT license, multi-arch GHCR images and tag release flow, config check (`check-config`), English self-hosting docs, `CONTRIBUTING.md`, `SECURITY.md`, issue templates | [`docs/README.md`](README.md) |
+| M14 | Shared playlists and home | Playlists shared to chosen servers (read-only view / play / copy) and home page card rows | [`playlists-and-favorites.md`](features/playlists-and-favorites.md) |
+| M15 | Server charts | Separate `plays` table (counted at 30 s or half the track), top songs / requesters, trending this week | [`charts-and-history.md`](features/charts-and-history.md) |
+| M17 | Full-screen effects | Five-color k-means palette from the cover, six background styles, automatic contrast scrim | [`web/DESIGN.md`](../web/DESIGN.md) |
+| M18 | Liked songs | Cross-server "Liked Songs", one-click heart everywhere, sharing and undo | [`playlists-and-favorites.md`](features/playlists-and-favorites.md) |
+| M19 | Custom home section order | Reorder home sections by drag or keyboard, hide sections, synced across devices | [`charts-and-history.md`](features/charts-and-history.md) |
+| M20 | Advanced lyrics | YouTube manual captions (CC) as fallback, source/language switching, and wrong-lyrics reports | [`lyrics.md`](features/lyrics.md) |
+| M21 | Listen together | Full-screen "Listeners" tab and live listener list (DJ / on-web badges) | [`room-presence.md`](features/room-presence.md) |
+| M23 | Room presence and live activity | Full-screen room pill, floating activity strip at bottom left, avatar stack in the player bar, and 20-entry room activity | [`room-presence.md`](features/room-presence.md) |
+| M24 | Radio (rebuilt) | 7 built-in genre stations (static `stations.json`), virtual-tail playback model, SQLite station pools and warmed opening tracks, stronger prefetching, and fast skipping of broken tracks (replaces the removed M16) | [`radio.md`](features/radio.md) |
+| M25a | Quiz (core) | Four-choice core loop, server-side timing with speed/streak scoring, lobby pre-resolving with spare tracks, chorus located via lyrics, reveal animation and results, spoiler protection, long-term stats; music-server start position / leading-silence skip / `Prepare` RPC | [`quiz.md`](features/quiz.md) |
+| M25b | Quiz (question types + immersive theater) | Separate "guess the song / guess the artist" question types, full-window quiz theater (`QuizTheater`), Web Audio UI sounds, results highlights and "save as playlist"; power-ups and host mode remain only in `bot`, not on the web | [`quiz.md`](features/quiz.md) |
 
-編號有缺屬正常：M0–M5 為開源前的早期里程碑（核心播放與網頁控制台初版），M16／M22 為已移除的舊版電台與猜歌（由 M24／M25 重做取代），表中只列現行功能。
+Gaps in the numbering are expected: M0–M5 were early pre-release milestones (core playback and the first web console), and M16 / M22 were the old radio and quiz, since removed and replaced by the M24 / M25 rebuilds. The table lists current features only.
 
-## 不做或延後
+## Not planned or deferred
 
-- 投票跳過、歌單協作編輯、EQ / 濾鏡、音訊視覺化、直播、設定精靈。
-- 猜歌道具（加倍／刪去／護盾／偷看分布）與出題者模式：bot 端 API 與計分仍保留，網頁在劇院重構後不提供。
-- 猜歌終局逆轉、極限前奏、賽後分數走勢圖、每題回顧明細與派對稱號（劇院結算只顯示最快答對／最長連對／全對三項亮點）。
+- Vote skip, collaborative playlist editing, EQ / filters, audio visualizers, live streaming, setup wizard.
+- Quiz power-ups (Double Down / 50/50 / Streak Shield / Crowd Peek) and host mode: the `bot` API and scoring remain, but the web no longer offers them since the theater redesign.
+- Quiz endgame comeback, extreme intro, post-game score chart, per-round recap, and party titles (the theater results show only three highlights: fastest correct answer, longest streak, and perfect game).
