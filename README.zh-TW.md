@@ -46,7 +46,7 @@
 你需要：
 
 - 一台一直開著、裝好 [Docker](docs/self-hosting/install.md#what-you-need) 的機器：家用伺服器、NAS、Raspberry Pi 4/5，或裝了 Docker Desktop 的桌機。
-- 一個 Discord Bot token。[五分鐘建立一個](docs/getting-started/discord-setup.md)（英文）。
+- 一個 Discord Bot token。[在 Discord Developer Portal 建立 Bot 並複製 token](docs/getting-started/discord-setup.md)（英文，約 5 分鐘）。
 
 > [!TIP]
 > dcdj 最適合架在家裡。有些音源網站會拒絕機房的 IP，在雲端主機上可能放不出歌。見[常見問題](docs/faq.md#songs-fail-with-confirm-youre-not-a-bot-what-can-i-do)。
@@ -73,7 +73,7 @@ curl.exe -fsSL https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/.env.exa
 notepad .env
 ```
 
-把 Bot token 貼在 `DISCORD_TOKEN=` 後面並存檔。只需要設定這一項。接著啟動 dcdj 並檢查，每個平台的指令都一樣：
+把 Bot token 貼在 `DISCORD_TOKEN=` 後面並存檔。token 在 [Developer Portal](https://discord.com/developers/applications) 你的 Application 的 **Bot** 頁，按 **Reset Token** 取得。只需要設定這一項。接著啟動 dcdj 並檢查，每個平台的指令都一樣：
 
 ```sh
 docker compose up -d
