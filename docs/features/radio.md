@@ -24,7 +24,7 @@
 
 - **只有內建類別台**：華語流行、J-pop、K-pop、西洋流行、Lo-fi、Chill／爵士、Anime，共 7 台。
 - 定義在靜態 JSON 檔（`id`、雙語名稱、2–3 個配色、Phosphor 圖示名、1–2 個 YouTube 播放清單 URL）。**不內建任何播放清單**：repo 只附 `bot/stations.example.json`（7 台的名稱、配色、圖示與佔位來源），部署者複製後填入自己的播放清單，放在 `bot/stations.json` 或以 `RADIO_STATIONS_FILE` 指向它。沒有檔案時電台關閉（網頁隱藏電台區塊）；`RADIO_STATIONS_FILE` 指向的檔案不存在或格式錯誤時 bot 拒絕啟動。**沒有管理 UI**。
-- 電台池與黑名單表走一般 migration（M24）。移除 M16／M22（`115507b`）時從清單中段刪掉了 3 筆 migration（舊索引 9、14、15），`Database` 開啟時若偵測到舊的 `radio_stations` 表，會以 `legacyUserVersion` 把 `user_version` 換算回現行編號，並在同一個 transaction 刪除 `radio_stations`、`guild_radio`、`quiz_stats`。
+- 電台池與黑名單表走一般 migration（M24）。移除 M16／M22（公開前的舊版）時從清單中段刪掉了 3 筆 migration（舊索引 9、14、15），`Database` 開啟時若偵測到舊的 `radio_stations` 表，會以 `legacyUserVersion` 把 `user_version` 換算回現行編號，並在同一個 transaction 刪除 `radio_stations`、`guild_radio`、`quiz_stats`。
 - 只在網頁控制台提供；**不新增 Discord 指令**。
 - 不做：歌單／收藏當電台播、調頻器 UI、Discord 播報、DJ 語音串場（TTS）。
 

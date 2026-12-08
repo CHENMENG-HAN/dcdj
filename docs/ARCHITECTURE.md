@@ -25,9 +25,10 @@ Discord ◄── Gateway ──► bot (Node 22+ / TypeScript)
   - 重啟後佇列與語音連線會清空；由 `bot` 的 `saved_queue` 快照負責自動或手動還原。
   - YouTube 要求「確認不是機器人」時進入 15 分鐘冷卻：期間不再呼叫 yt-dlp（快取與已有 info 的曲目照常），失敗的曲目留在佇列最前並停止播放，以 `TrackError.message = "youtube is temporarily blocking this server"` 通知 `bot`，不會一路跳歌清空佇列。
   - 選填的 YouTube cookie（`MUSIC_YTDLP_COOKIES`，唯讀掛載的 `cookies/`）套用在每一次 yt-dlp 呼叫：每次用一份 0600 臨時複本，結束即刪、不寫回；檔案讀不到時警告並不帶 cookie。
+  - 只提供通用能力給上層功能使用，不為單一功能另開播放路徑：`Warm`（背景預熱 yt-dlp info，電台開場曲用）、`Prepare`（前景解析並回報可否播放，猜歌用）共用 4 小時的 info 快取。
   - 串流格式為 `bestaudio/best[height<=480]/best`：沒有純音訊格式時（YouTube「SABR-only」實驗，帶 cookie 的帳號常見）退回影音格式；只有已存 info 確認有純音訊時才直接交給 Songbird，否則一律經 ffmpeg（`-vn`）取出音訊。
 - **`bot/`（Discord Gateway + Web 後端 + 持久化）**：
-  - 擁有 SQLite 資料庫與所有業務規則（權限、DJ 模式、設定、歌單、收藏、歷史、排行、歌詞快取）。
+  - 擁有 SQLite 資料庫與所有業務規則（權限、DJ 模式、設定、歌單、收藏、歷史、排行、歌詞快取），以及電台（`bot/src/radio/`）與猜歌（`bot/src/quiz/`）的遊戲／播放邏輯。
   - 內嵌 Fastify 伺服器提供 `/api/*`、`/auth/*`、`/api/g/:id/events`（SSE）與編譯後的前端靜態檔。
   - 未設定 `DISCORD_CLIENT_SECRET` 時不啟動網頁控制台，Discord Bot 仍獨立運作。
 - **`web/`（React 19 SPA 控制台）**：
@@ -54,7 +55,8 @@ Discord ◄── Gateway ──► bot (Node 22+ / TypeScript)
 | 排行榜統計 | `plays` | 長期有效播放計次（詳見 [`docs/features/charts-and-history.md`](features/charts-and-history.md)） |
 | 三層設定 | `user_prefs`、`guild_settings`、`instance_settings` | 個人跨裝置偏好、伺服器設定（DJ / Autoplay / 音量 / 閒置 / loudnorm / 點歌者排行）、部署者上限與預設值 |
 | 歌單與收藏 | `playlists`、`playlist_tracks`、`playlist_shares`、`user_favorites`、`favorite_shares` | 跨伺服器個人歌單、喜歡的歌曲與伺服器公開分享（詳見 [`docs/features/playlists-and-favorites.md`](features/playlists-and-favorites.md)） |
-| 猜歌戰績 | `quiz_player_stats` | 每伺服器 × 每使用者的長期猜歌戰績（M25a 規劃中，詳見 [`docs/features/quiz.md`](features/quiz.md)） |
+| 電台 | `radio_pool`、`radio_pool_meta`、`radio_blacklist` | 各電台的歌曲池與重建時間、壞歌暫時黑名單（詳見 [`docs/features/radio.md`](features/radio.md)） |
+| 猜歌戰績 | `quiz_player_stats` | 每伺服器 × 每使用者的長期猜歌戰績（詳見 [`docs/features/quiz.md`](features/quiz.md)） |
 | 猜歌出題紀錄 | `quiz_played` | 每伺服器最近出過的正解（網址與歌名＋歌手鍵），新局先出沒出過的歌（詳見 [`docs/features/quiz.md`](features/quiz.md)「不重複」） |
 | 歌詞快取 | `lyrics_cache`、`youtube_subtitles_cache` | LRCLIB 與 YouTube 人工字幕共用快取，含錯誤回報標記（詳見 [`docs/features/lyrics.md`](features/lyrics.md)） |
 
