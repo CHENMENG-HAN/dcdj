@@ -19,7 +19,7 @@ export interface RadioCardProps {
 }
 
 /**
- * A station in the home page's radio row (DESIGN.md section 5): the station's colours as the artwork with its icon, then
+ * A station in the home page's radio row (DESIGN.md "Shared interaction rules"): the station's colours as the artwork with its icon, then
  * its name. The playing station shows an equalizer; a station still preparing its pool says so and cannot be started.
  */
 export function RadioCard({ station, playing, paused = false, onPress, className }: RadioCardProps) {

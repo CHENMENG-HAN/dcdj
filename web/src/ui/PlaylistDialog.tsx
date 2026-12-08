@@ -4,7 +4,7 @@ import { msg } from '@/i18n/index.ts'
 import { Button } from './Button.tsx'
 import { TextField } from './TextField.tsx'
 
-/** The limits the server enforces on a playlist's text (DESIGN.md section 6.3). */
+/** The limits the server enforces on a playlist's text. */
 export const PLAYLIST_NAME_MAX = 100
 export const PLAYLIST_DESCRIPTION_MAX = 500
 

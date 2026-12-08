@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 
 /**
- * A row of short facts (source, rounds, seconds...) split by thin vertical rules instead of dots (DESIGN.md "猜歌").
+ * A row of short facts (source, rounds, seconds...) split by thin vertical rules instead of dots (DESIGN.md "Music quiz").
  * Screen readers hear a comma between them.
  */
 export function Separated({ parts }: { parts: readonly string[] }) {

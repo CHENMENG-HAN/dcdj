@@ -553,7 +553,7 @@ function Panel({ theme }: { theme: 'light' | 'dark' }) {
       </Section>
 
       <Section title="Lyrics view">
-        <span className="text-xs text-text-subtle">the full-screen player's lyrics tab (DESIGN.md 6.4); the synced one is paused mid-song, so the active line is the second one</span>
+        <span className="text-xs text-text-subtle">the full-screen player's lyrics tab (docs/features/lyrics.md); the synced one is paused mid-song, so the active line is the second one</span>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {LYRICS_STATES.map(({ label, state, canSeek }) => (
             <div key={label} className="flex flex-col gap-2">

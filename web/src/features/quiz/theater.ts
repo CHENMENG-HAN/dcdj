@@ -1,6 +1,6 @@
 import type { CoverPalette } from '@/hooks/useCoverPalette.ts'
 
-/** Frosted glass card of the quiz theater (DESIGN.md "猜歌"): translucent surface over the animated backdrop. */
+/** Frosted glass card of the quiz theater (DESIGN.md "Music quiz"): translucent surface over the animated backdrop. */
 export const GLASS_CARD = 'rounded-lg border border-border bg-surface-1/70 backdrop-blur-lg'
 
 /** Frosted pill for header buttons and chips. */

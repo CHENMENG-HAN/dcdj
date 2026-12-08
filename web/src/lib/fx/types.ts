@@ -2,7 +2,7 @@ import type { Scheme } from '../color.ts'
 
 export type Rgb = [number, number, number]
 
-/** The six full-screen background styles (DESIGN.md section 4.2.1). `classic` is the CSS wash and draws nothing here. */
+/** The six full-screen background styles (DESIGN.md "Full-screen background effects"). `classic` is the CSS wash and draws nothing here. */
 export const FX_STYLE_IDS = ['classic', 'soft', 'aurora', 'neon', 'film', 'liquid'] as const
 export type FxStyle = (typeof FX_STYLE_IDS)[number]
 /** The styles that are drawn on a canvas. */

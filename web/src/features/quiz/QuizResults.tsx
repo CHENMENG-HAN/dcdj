@@ -67,7 +67,7 @@ function Highlight({ icon, label, value }: { icon: ReactNode; label: string; val
 }
 
 /**
- * Two-stage results (DESIGN.md "猜歌"): the first screen is the award ceremony (2-1-3 podium rising #3 → #1,
+ * Two-stage results (DESIGN.md "Music quiz"): the first screen is the award ceremony (2-1-3 podium rising #3 → #1,
  * the other standings, up to three highlights, new game); below it, the round's songs.
  */
 export function QuizResults({ quiz, viewerId, onAgain }: QuizResultsProps) {

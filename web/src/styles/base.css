@@ -156,7 +156,7 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 
-/* ---- Music quiz theater (DESIGN.md "猜歌"): glows, the vinyl record, and the reveal's drain bar. ---- */
+/* ---- Music quiz theater (DESIGN.md "Music quiz"): glows, the vinyl record, and the reveal's drain bar. ---- */
 
 /* Soft colored halos around the quiz's primary buttons, selected cards and the stage's rings. */
 @utility shadow-glow-accent {

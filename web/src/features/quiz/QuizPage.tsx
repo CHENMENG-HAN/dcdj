@@ -90,7 +90,7 @@ function RoundDots({ current, total }: { current: number; total: number }) {
 }
 
 /**
- * The server's music quiz (docs/features/quiz.md, DESIGN.md "猜歌"): a full-window dark theater for the whole flow,
+ * The server's music quiz (docs/features/quiz.md, DESIGN.md "Music quiz"): a full-window dark theater for the whole flow,
  * setup → lobby → countdown / guessing → reveal → results, with no sidebar and no player bar.
  */
 export function QuizPage({ guildId, viewerId, quiz: live, serverOffset, myAnswer, blockedReason, createBlockedReason, onLeave, actions }: QuizPageProps) {

@@ -26,7 +26,7 @@ export interface CoverFxProps {
 }
 
 /**
- * The full-screen player's background (DESIGN.md section 4.2.1): the old CSS wash for `classic`, otherwise an animated
+ * The full-screen player's background (DESIGN.md "Full-screen background effects"): the old CSS wash for `classic`, otherwise an animated
  * canvas style under a scrim whose strength follows the contrast measured behind the text.
  */
 export function CoverFx({ fx, palette, scheme, reduced, measureRef, className }: CoverFxProps) {

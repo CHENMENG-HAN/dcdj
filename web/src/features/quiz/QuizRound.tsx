@@ -171,7 +171,7 @@ function choiceState(revealed: boolean, correct: boolean, mine: boolean, pickedB
 }
 
 /**
- * The battle stage (DESIGN.md "猜歌"): one fixed-size centerpiece that is the countdown, the spinning mystery record
+ * The battle stage (DESIGN.md "Music quiz"): one fixed-size centerpiece that is the countdown, the spinning mystery record
  * inside its countdown ring, or the album reveal (zero layout shift), and the 2×2 frosted answer tiles below.
  */
 export function QuizRound({ quiz, viewerId, serverOffset, myAnswer, cannotAnswer, join, onAnswer }: QuizRoundProps) {
@@ -214,7 +214,7 @@ export function QuizRound({ quiz, viewerId, serverOffset, myAnswer, cannotAnswer
     else if (revealOutcome === 'wrong') quizSfx.wrong()
   }, [phase, reveal, quiz.round, revealOutcome, meStanding?.streak])
 
-  // Keys 1–4 answer (DESIGN.md section 8: local to this view, like the queue's own keys).
+  // Keys 1–4 answer (DESIGN.md "Keyboard shortcuts": local to this view, like the queue's own keys).
   const pick = useRef<(choice: number) => void>(() => undefined)
   useEffect(() => {
     pick.current = (choice) => {

@@ -34,7 +34,7 @@ export interface PlayerBarProps extends PlayerViewProps {
   quizLock?: boolean
 }
 
-/** 72px bar along the bottom (DESIGN.md section 4.1): track, controls and progress, expand. */
+/** 72px bar along the bottom (DESIGN.md "Main view"): track, controls and progress, expand. */
 export function PlayerBar({ player, disabled: blocked, actions, djLocked = false, canSkip = true, onExpand, onOpenListeners, liveActivity = null, quizLock = false }: PlayerBarProps) {
   const { current } = player
   const disabled = blocked || quizLock
@@ -69,7 +69,7 @@ export function PlayerBar({ player, disabled: blocked, actions, djLocked = false
   const onPointerDown = (e: PointerEvent) => {
     press.current = { x: e.clientX, y: e.clientY, onControl: isInteractive(e.target) }
   }
-  // One click handler for the whole bar (DESIGN.md section 4.1). It is a mouse convenience only:
+  // One click handler for the whole bar (DESIGN.md "Main view"). It is a mouse convenience only:
   // the cover/title and expand buttons stay the keyboard path, so the bar itself is not a button.
   const onClick = (e: MouseEvent) => {
     const start = press.current

@@ -2,7 +2,7 @@ import { isFxStyle, type FxStyle } from './types.ts'
 
 const KEY = 'dcdj:fx'
 
-/** The viewer's full-screen background choice (DESIGN.md section 4.2.1). Intensity 0..100, speed 0..300 (100 = 1x). */
+/** The viewer's full-screen background choice (DESIGN.md "Full-screen background effects"). Intensity 0..100, speed 0..300 (100 = 1x). */
 export interface FxPrefs {
   style: FxStyle
   intensity: number

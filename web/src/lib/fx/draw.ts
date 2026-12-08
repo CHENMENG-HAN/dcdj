@@ -1,5 +1,5 @@
 /**
- * One pure draw function per canvas style (DESIGN.md section 4.2.1), ported from the approved prototype.
+ * One pure draw function per canvas style (DESIGN.md "Full-screen background effects"), ported from the approved prototype.
  * Each is `draw(ctx, w, h, t, palette, opts)`: `t` is seconds already multiplied by the speed. They touch only
  * the context they are given, so a fake context is enough to test them.
  */

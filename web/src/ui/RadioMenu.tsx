@@ -25,7 +25,7 @@ export interface RadioMenuProps {
 }
 
 /**
- * The radio control of the player bar and the full-screen player (DESIGN.md section 4.1). Off, a radio icon button; on,
+ * The radio control of the player bar and the full-screen player (DESIGN.md "Main view"). Off, a radio icon button; on,
  * a capsule with the station's icon and name. Either opens the station menu, with "Turn off" when on.
  */
 export function RadioMenu({ stations, stationId, disabled, djLocked = false, onSelect, className }: RadioMenuProps) {

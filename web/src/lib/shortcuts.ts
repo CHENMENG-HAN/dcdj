@@ -1,7 +1,7 @@
 import { msg } from '@/i18n/index.ts'
 
 /**
- * The one table of global shortcuts (DESIGN.md section 8). The key handler (app/useGlobalShortcuts),
+ * The one table of global shortcuts (DESIGN.md "Keyboard shortcuts"). The key handler (app/useGlobalShortcuts),
  * the tooltips (`shortcutLabel`) and the help panel all read from it, so they cannot disagree.
  */
 export type ShortcutId =

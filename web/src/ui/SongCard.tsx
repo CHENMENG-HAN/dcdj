@@ -24,7 +24,7 @@ export interface SongCardProps {
   className?: string
 }
 
-/** A song as a card for a row of cards (DESIGN.md section 6.5): cover, one-line title, requester. The whole card is one button. */
+/** A song as a card for a row of cards (docs/features/charts-and-history.md): cover, one-line title, requester. The whole card is one button. */
 export function SongCard({ title, cover, subtitle, detail, onPress, isPending, extra, menu, className }: SongCardProps) {
   return (
     <div className={cn('group relative', className)}>

@@ -6,7 +6,7 @@ export interface TooltipProps {
   content: ReactNode
   /** Shortcut shown after the text, e.g. "Space". */
   shortcut?: string
-  /** Hover delay in ms (DESIGN.md: 500). */
+  /** Hover delay in ms (500). */
   delay?: number
   placement?: AriaTooltipProps['placement']
   isDisabled?: boolean

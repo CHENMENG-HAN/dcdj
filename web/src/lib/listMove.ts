@@ -1,4 +1,4 @@
-/** Reordering a list by position: shared by the queue and the playlist page (DESIGN.md section 5, "拖曳排序"). */
+/** Reordering a list by position: shared by the queue and the playlist page (DESIGN.md "Shared interaction rules"). */
 
 /** A copy of `items` with the item at `from` moved so it ends up at index `to` (both 0-based). */
 export function moveItem<T>(items: readonly T[], from: number, to: number): T[] {

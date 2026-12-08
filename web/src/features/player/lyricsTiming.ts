@@ -3,7 +3,7 @@ import type { Lyrics } from '@/api/client.ts'
 /**
  * How far ahead of the reported position a line lights up. Discord's voice path adds a delay between what the bot
  * plays and what the viewer hears, so a little lead makes the line change land on the singing. Tune it on a real
- * server (DESIGN.md section 6.4).
+ * server (docs/features/lyrics.md).
  */
 export const LEAD_MS = 300
 /** After the viewer scrolls by hand, auto-follow waits this long. */

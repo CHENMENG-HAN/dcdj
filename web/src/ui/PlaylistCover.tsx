@@ -10,7 +10,7 @@ export interface PlaylistCoverProps {
 }
 
 /**
- * A playlist's picture (DESIGN.md section 6.3): four covers make a 2x2 collage, one to three show the first one in full,
+ * A playlist's picture: four covers make a 2x2 collage, one to three show the first one in full,
  * and none is a music note on `--surface-2`. Pictures go through the same-origin cover proxy like every other cover.
  * Decorative: the name beside it is the label.
  */

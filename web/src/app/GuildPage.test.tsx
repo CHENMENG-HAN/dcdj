@@ -8,7 +8,7 @@ import { fakeActions, guild, playerState, playlist, playlistDetail } from '@/tes
 import type { SearchResult } from '@/types.ts'
 import { GuildPage } from './GuildPage.tsx'
 
-// The palette's two modes, wired from the playlist page (DESIGN.md section 6.3, "搜尋並加入歌單"). The live session is faked.
+// The palette's two modes, wired from the playlist page (DESIGN.md "Search and command palette", add-to-playlist mode). The live session is faked.
 
 const session = vi.hoisted(() => ({ value: null as unknown }))
 vi.mock('@/hooks/useGuildSession.ts', () => ({ useGuildSession: () => session.value }))

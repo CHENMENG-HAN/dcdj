@@ -1,4 +1,4 @@
-/** Traditional Chinese strings; the reference for the `Messages` shape that en.ts must match (DESIGN.md section 9). Tone: direct, short, no exclamation marks. */
+/** Traditional Chinese strings; the reference for the `Messages` shape that en.ts must match (DESIGN.md "i18n and tone"). Tone: direct, short, no exclamation marks. */
 export const zh = {
   app: {
     name: 'dcdj',

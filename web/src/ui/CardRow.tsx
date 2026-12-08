@@ -40,7 +40,7 @@ export interface CardRowProps {
 const PAGE_FRACTION = 0.8
 
 /**
- * A heading and a row of cards that scrolls sideways (DESIGN.md section 6.5): `overflow-x: auto` with scroll-snap, so
+ * A heading and a row of cards that scrolls sideways (docs/features/charts-and-history.md): `overflow-x: auto` with scroll-snap, so
  * touch and the wheel just work. Two ghost arrows at the ends scroll by most of a screen and disable at the ends; they
  * are for the pointer (hover or focus on the row shows them, a touch screen swipes instead) and are not in the Tab order:
  * the keyboard Tabs from card to card and the browser scrolls the focused card into view. Only the row scrolls, never the page.

@@ -30,7 +30,7 @@ export interface QueuePageProps {
   resume?: { blockedReason: string | null; onResume: () => Promise<unknown>; onDiscard: () => Promise<unknown> }
 }
 
-/** The queue page (DESIGN.md section 6): the track playing now, then the upcoming ones. */
+/** The queue page: the track playing now, then the upcoming ones. */
 export function QueuePage({ player, disabled, onRemove, onMove, onJump, onClear, onSearch, onSaveAsPlaylist, canManage, djLocked = false, resume }: QueuePageProps) {
   const { current, queue } = player
   const [saving, setSaving] = useState(false)

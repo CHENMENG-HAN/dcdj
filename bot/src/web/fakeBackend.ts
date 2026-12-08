@@ -567,7 +567,7 @@ function seedPlaylists(db: Database): void {
 }
 
 /**
- * Chart data for the demo guild (DESIGN.md 6.6): [song, requester, plays, days ago of the newest, days between plays].
+ * Chart data for the demo guild (docs/features/charts-and-history.md): [song, requester, plays, days ago of the newest, days between plays].
  * Every range has rows with ties; some plays are older than 7 and 30 days; autoplay plays
  * count for the song chart but not the requester chart.
  */

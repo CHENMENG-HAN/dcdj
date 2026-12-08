@@ -36,7 +36,7 @@ export interface UseSearchOptions {
 }
 
 /**
- * The search input's brain (DESIGN.md section 7.2): debounce, one request at a time (a new one
+ * The search input's brain (DESIGN.md "Search and command palette"): debounce, one request at a time (a new one
  * aborts the old), a 5 minute cache, and a countdown when the server answers 429.
  */
 export function useSearch({ search, cache, onResults }: UseSearchOptions) {

@@ -14,7 +14,7 @@ export interface CoverPreviewProps {
 }
 
 /**
- * Hover preview (DESIGN.md section 7.4): after 600ms on the cover, a 240px cover and the full title
+ * Hover preview (DESIGN.md "Search and command palette"): after 600ms on the cover, a 240px cover and the full title
  * float beside it. It is a non-modal popover that never takes focus, so it is not in the tab order
  * and keyboard use (where focus stays in the input) is unaffected. Mouse and pen only, not touch.
  */

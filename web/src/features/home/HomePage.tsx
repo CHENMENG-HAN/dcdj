@@ -135,7 +135,7 @@ function RowsSkeleton() {
 }
 
 /**
- * A server's home page (DESIGN.md section 6.5): the track playing now, then rows of cards (YT Music style):
+ * A server's home page (docs/features/charts-and-history.md): the track playing now, then rows of cards (YT Music style):
  * liked songs, playlists shared to the server, the viewer's own playlists, this week's most played songs, recently played. A row with nothing
  * in it is not shown.
  */

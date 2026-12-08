@@ -139,7 +139,7 @@ function Rule({ id, label, children }: { id: string; label: string; children: (l
   )
 }
 
-/** The theater's opening menu (DESIGN.md "猜歌"): pick a song pool on the left, the rules and "open lobby" on the right. */
+/** The theater's opening menu (DESIGN.md "Music quiz"): pick a song pool on the left, the rules and "open lobby" on the right. */
 export function QuizSetup({ guildId, viewerId, blockedReason, onCreate }: QuizSetupProps) {
   const [kind, setKind] = useState<SourceKind>('server')
   const [stationId, setStationId] = useState('')

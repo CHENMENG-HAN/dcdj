@@ -35,7 +35,7 @@ export interface UserPrefs {
   theme: Theme;
   locale: PrefLocale;
   upNextOpen: boolean;
-  /** Full-screen background style (DESIGN.md 4.2.1). */
+  /** Full-screen background style (web/DESIGN.md "Full-screen background effects"). */
   fxStyle: FxStyle;
   /** 0..100. */
   fxIntensity: number;
@@ -71,7 +71,7 @@ export interface GuildSettings {
   /** 60..3600. */
   idleLeaveSeconds: number;
   loudnorm: boolean;
-  /** Show the requester ranking on the charts page (DESIGN.md 6.6). */
+  /** Show the requester ranking on the charts page (docs/features/charts-and-history.md). */
   showRequesterChart: boolean;
 }
 

@@ -18,7 +18,7 @@ export interface AppShellProps {
 }
 
 /**
- * The frame of the console (DESIGN.md section 4.1): sidebar, content area with its header, an
+ * The frame of the console (DESIGN.md "Main view"): sidebar, content area with its header, an
  * optional banner and the player bar. The pages themselves arrive as children.
  */
 export function AppShell({ sidebar, title, subtitle, banner, onSearch, playerBar, children }: AppShellProps) {

@@ -82,7 +82,7 @@ describe('wash', () => {
     expect(washBackground({ h: 10, c: 0.1 }, 'dark').match(/radial-gradient/g)).toHaveLength(3)
   })
 
-  // DESIGN.md 3.1: the foreground color is fixed per mode, so every hue must keep >= 4.5:1.
+  // DESIGN.md "Color": the foreground color is fixed per mode, so every hue must keep >= 4.5:1.
   it.each([
     ['dark', '#ededf0', '#a1a1aa'],
     ['light', '#18181b', '#52525b'],
@@ -100,7 +100,7 @@ describe('wash', () => {
 })
 
 /**
- * M17 (DESIGN.md 4.2.1): the six full-screen styles, 12+ hues, both schemes, at the strongest scrim (0.6) and the
+ * DESIGN.md "Full-screen background effects": the six full-screen styles, 12+ hues, both schemes, at the strongest scrim (0.6) and the
  * canvas at full intensity. A canvas has no pixels in jsdom, so this reasons about colors instead: every pixel a
  * style paints behind the text is a blend of its toned palette colors, so the extreme one (brightest in dark,
  * darkest in light) is bounded by combinations of `tonePalette`'s output. For each style the test builds that

@@ -1,6 +1,6 @@
 import type { Scheme } from '@/lib/color.ts'
 
-/** The viewer's choice: follow the operating system, or force one mode (DESIGN.md section 3). */
+/** The viewer's choice: follow the operating system, or force one mode (DESIGN.md "Design tokens"). */
 export type ThemePreference = 'system' | 'light' | 'dark'
 
 export const THEME_KEY = 'dcdj:theme'

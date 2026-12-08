@@ -30,7 +30,7 @@ import type { PlayerViewProps } from './types.ts'
 import { readUpNextOpen, rememberUpNextOpen } from './upNextPref.ts'
 
 const FADE = { duration: 0.18, ease: [0.2, 0, 0, 1] } as const
-// The panel's width and opacity: --dur-slow (240ms) with --ease-out (DESIGN.md section 3.5).
+// The panel's width and opacity: --dur-slow (240ms) with --ease-out (DESIGN.md "Type, spacing, radius, layers, and motion").
 const PANEL = { duration: 0.24, ease: [0.2, 0, 0, 1] } as const
 const INSTANT = { duration: 0 } as const
 
@@ -56,7 +56,7 @@ export function Fade({ children, className, delay = 0 }: { children: ReactNode; 
 
 export interface FullScreenPlayerProps extends PlayerViewProps {
   onClose: () => void
-  /** The up-next list for the right panel. Passed in by the page so this feature does not import the queue feature (DESIGN.md section 11). */
+  /** The up-next list for the right panel. Passed in by the page so this feature does not import the queue feature (DESIGN.md "Frontend directory structure and dependency boundaries"). */
   upNext: ReactNode
   /** The signed-in viewer's Discord user ID (used to pin and highlight their row in Listeners). */
   viewerId?: string
@@ -72,7 +72,7 @@ export interface FullScreenPlayerProps extends PlayerViewProps {
 }
 
 /**
- * The full-screen player (DESIGN.md section 4.2). A modal dialog over the whole window: focus
+ * The full-screen player (DESIGN.md "Full-screen player"). A modal dialog over the whole window: focus
  * moves in on open and back to the opener on close, Esc closes it. Mount it inside AnimatePresence
  * so the exit animation (cover flying back to the player bar) can play.
  */
@@ -83,7 +83,7 @@ export function FullScreenPlayer({ player, disabled, actions, djLocked = false, 
   const coverPalette = useCoverPalette(current?.thumbnailUrl)
   const stations = useRadioStations()
   const station = stations.find((s) => s.id === player.radio?.stationId) ?? null
-  // A radio track takes the station's colours instead of its cover's (DESIGN.md section 4.3).
+  // A radio track takes the station's colours instead of its cover's (DESIGN.md "Full-screen background effects").
   const radioPalette = useMemo(() => (station ? stationPalette(station) : null), [station])
   const palette = radioPalette && current && isRadio(current.requestedBy) ? radioPalette : coverPalette
   const fx = useFx()
