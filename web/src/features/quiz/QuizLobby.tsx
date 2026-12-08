@@ -75,7 +75,7 @@ function PendingButton({ onPress, label, isDisabled, icon = false }: { onPress: 
 }
 
 /**
- * The party salon (DESIGN.md "猜歌"): the preparation record halo, the players' seats with one empty seat inviting
+ * The party salon (DESIGN.md "Music quiz"): the preparation record halo, the players' seats with one empty seat inviting
  * more, and the start (host) or join action.
  */
 export function QuizLobby({ quiz, viewerId, blockedReason, onJoin, onStart }: QuizLobbyProps) {

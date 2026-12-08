@@ -171,7 +171,7 @@ function choiceState(revealed: boolean, correct: boolean, mine: boolean, pickedB
 }
 
 /**
- * The battle stage (DESIGN.md "猜歌"): one fixed-size centerpiece that is the countdown, the spinning mystery record
+ * The battle stage (DESIGN.md "Music quiz"): one fixed-size centerpiece that is the countdown, the spinning mystery record
  * inside its countdown ring, or the album reveal (zero layout shift), and the 2×2 frosted answer tiles below.
  */
 export function QuizRound({ quiz, viewerId, serverOffset, myAnswer, cannotAnswer, join, onAnswer }: QuizRoundProps) {

@@ -42,7 +42,7 @@ export interface QuizTheaterProps {
 }
 
 /**
- * The quiz's full-window dark theater (DESIGN.md "猜歌"): no sidebar and no player bar, the M17 `CoverFx` backdrop
+ * The quiz's full-window dark theater (DESIGN.md "Music quiz"): no sidebar and no player bar, the M17 `CoverFx` backdrop
  * tinted per phase, a floating transparent header (back, live player strip, sound) and a frosted scoreboard drawer
  * that slides over the stage from the right.
  */

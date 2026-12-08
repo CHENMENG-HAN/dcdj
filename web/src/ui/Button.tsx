@@ -6,7 +6,7 @@ import { focusRing } from './styles.ts'
 import { Tooltip } from './Tooltip.tsx'
 
 /**
- * `glass` and `hero` are the quiz theater's frosted pill and glowing call to action (DESIGN.md "猜歌");
+ * `glass` and `hero` are the quiz theater's frosted pill and glowing call to action (DESIGN.md "Music quiz");
  * `floating` is the full-screen overlays' translucent top-bar button (the player's 收合, the quiz's back and leaderboard).
  */
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'glass' | 'hero' | 'floating'
