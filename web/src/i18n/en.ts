@@ -3,7 +3,7 @@ import type { Messages } from './types.ts'
 const plural = (n: number, one: string, other: string) => (n === 1 ? one : other)
 const songs = (n: number) => plural(n, `${n} song`, `${n} songs`)
 
-/** English strings. Tone: direct, short, sentence case, no exclamation marks (DESIGN.md section 9). */
+/** English strings. Tone: direct, short, sentence case, no exclamation marks (DESIGN.md "i18n and tone"). */
 export const en: Messages = {
   app: {
     name: 'dcdj',

@@ -33,7 +33,7 @@ type Dialog =
   | { kind: 'share'; playlist: OwnPlaylistSummary }
   | { kind: 'share-favorites' }
 
-/** Cards are at least this wide (DESIGN.md section 6.3). */
+/** Cards are at least this wide. */
 const CARD_MIN_PX = 180
 const GRID_STYLE = { gridTemplateColumns: `repeat(auto-fill, minmax(${CARD_MIN_PX}px, 1fr))` }
 

@@ -25,7 +25,7 @@ export interface SharedPlaylistPageProps {
   onOpenFavorites?: (options?: { replace?: boolean }) => void
 }
 
-/** A playlist somebody shared to this server (DESIGN.md section 6.5): the owner's page without anything that edits it. */
+/** A playlist somebody shared to this server (docs/features/playlists-and-favorites.md): the owner's page without anything that edits it. */
 export function SharedPlaylistPage({ playlistId, host, onBack, onOpenOwn, onOpenFavorites }: SharedPlaylistPageProps) {
   const pl = useSharedPlaylist(host.guildId, playlistId)
   const mine = pl.data?.mine === true

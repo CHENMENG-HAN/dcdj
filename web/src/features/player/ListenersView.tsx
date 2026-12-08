@@ -19,7 +19,7 @@ export interface ListenersViewProps {
   liveActivity?: LiveRoomActivity | null
 }
 
-/** Real-time voice channel listeners and room activity log for the full-screen player's Listeners tab (DESIGN.md section 6.9). */
+/** Real-time voice channel listeners and room activity log for the full-screen player's Listeners tab (docs/features/room-presence.md). */
 export function ListenersView({ listeners, viewerId, voiceChannelName, requesterId, roomActivities, liveActivity }: ListenersViewProps) {
   const activityHeadingId = useId()
   const highlightedActorId = usePulsingActor(liveActivity, 1500)

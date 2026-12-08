@@ -1,5 +1,5 @@
 /**
- * Text contrast over the full-screen background (DESIGN.md section 4.2.1). A translucent scrim (black on dark, white on
+ * Text contrast over the full-screen background (DESIGN.md "Full-screen background effects"). A translucent scrim (black on dark, white on
  * light) sits between the canvas and the content; once a second the component measures how well the secondary text
  * reads over the pixels behind it and nudges the scrim with `nextScrim`.
  */
@@ -30,7 +30,7 @@ export const STAGE = {
   light: { bg: [255, 255, 255] as Rgb, scrim: [255, 255, 255] as Rgb, textMuted: [82, 82, 91] as Rgb },
 } as const
 
-/** The canvas's opacity for an intensity of 0..1 (DESIGN.md: 0.25 + 0.75 x intensity). */
+/** The canvas's opacity for an intensity of 0..1 (0.25 + 0.75 x intensity). */
 export const canvasOpacity = (intensity: number): number => 0.25 + 0.75 * intensity
 
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]

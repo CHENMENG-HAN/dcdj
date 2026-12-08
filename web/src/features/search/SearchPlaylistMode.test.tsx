@@ -16,7 +16,7 @@ vi.mock('@/ui/Toast.tsx', async (importOriginal) => ({
   toast: { message: vi.fn(), success: vi.fn(), error: vi.fn() },
 }))
 
-// Playlist mode (DESIGN.md section 6.3, "搜尋並加入歌單"): the same panel, picks go to a playlist.
+// Playlist mode (DESIGN.md "Search and command palette", add-to-playlist mode): the same panel, picks go to a playlist.
 
 const hit = (n: number): SearchResult => ({ id: `r${n}`, title: `Result ${n}`, url: `https://example.test/r${n}`, durationMs: 200_000, channel: `Channel ${n}` })
 const RESULTS = [hit(1), hit(2), hit(3)]

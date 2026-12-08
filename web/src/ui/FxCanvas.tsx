@@ -33,7 +33,7 @@ export interface FxCanvasProps {
 }
 
 /**
- * A full-bleed animated background (DESIGN.md section 4.2.1) drawn by one of the lib/fx functions. It fills its
+ * A full-bleed animated background (DESIGN.md "Full-screen background effects") drawn by one of the lib/fx functions. It fills its
  * positioned parent: the canvas is 120% of it (the blurred edges hide outside), its pixel size is a quarter of that,
  * and CSS `blur()` smooths it. The loop runs at most 30 fps, and only while the page is visible (and, for previews,
  * while the tile is on screen). Purely decorative: `aria-hidden`, no pointer events.

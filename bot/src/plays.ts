@@ -15,7 +15,7 @@ interface Current {
 }
 
 /**
- * Counts plays for the charts (DESIGN.md 6.6). Per guild it remembers when the current track started and how long
+ * Counts plays for the charts (docs/features/charts-and-history.md). Per guild it remembers when the current track started and how long
  * it was paused; when the track ends (TrackEnded, or the next TrackStarted when that event was missed) it
  * writes one row if the track FINISHED or was listened to for min(30 s, half its length) (30 s when the length is
  * unknown). Looping the same track counts every pass. A track playing when the bot restarts is not counted.

@@ -16,7 +16,7 @@ const SPOTIFY_URI = /^spotify:(track|album|playlist):[A-Za-z0-9]+$/i
 const VIDEO_PATH = /^\/(shorts|embed|live|v)\/[\w-]{6,}/
 
 /**
- * Whether the input is an http(s) link, and what adding it would do (DESIGN.md section 7.3).
+ * Whether the input is an http(s) link, and what adding it would do (DESIGN.md "Search and command palette").
  * Text that merely contains a link ("lofi https://...") is a search, not a link.
  */
 export function detectUrl(input: string): DetectedUrl | null {

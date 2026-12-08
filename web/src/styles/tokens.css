@@ -1,5 +1,5 @@
 /*
- * Design tokens. Source of truth: web/DESIGN.md section 3.
+ * Design tokens. Source of truth: web/DESIGN.md "Design tokens".
  *
  * Colors are mode dependent: dark is the default (:root), light follows the system via
  * prefers-color-scheme. `data-theme` forces one mode: on <html> it is the viewer's manual choice
@@ -13,7 +13,7 @@
  * `[data-theme='light']` block comes after `:root`. tokens.test.ts evaluates this cascade.
  *
  * `data-scheme='dark'` re-declares the dark values for one subtree under any theme: the full-screen player uses it
- * for the neon background, which exists only in dark (DESIGN.md 4.2.1). Unlike `data-theme` on a subtree it is
+ * for the neon background, which exists only in dark (DESIGN.md "Full-screen background effects"). Unlike `data-theme` on a subtree it is
  * never read by the theme code, so it cannot be mistaken for the viewer's choice.
  *
  * Everything that does not change between modes lives in the @theme block, which both defines the
@@ -139,7 +139,7 @@
   --dur-base: 180ms;
   --dur-slow: 240ms;
 
-  /* The command palette (DESIGN.md section 7.1): distance from the top and the tallest it grows. */
+  /* The command palette (DESIGN.md "Search and command palette"): distance from the top and the tallest it grows. */
   --palette-top: 12vh;
   --palette-max-h: 70vh;
 

@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { cn } from '@/lib/utils.ts'
 import { Cover } from '@/ui/index.ts'
 
-/** The signature animation (DESIGN.md section 3.5): one spring for the cover's trip between the two sizes. */
+/** The signature animation (DESIGN.md "Type, spacing, radius, layers, and motion"): one spring for the cover's trip between the two sizes. */
 const COVER_SPRING = { type: 'spring', stiffness: 380, damping: 36 } as const
 const FADE = { duration: 0.18, ease: [0.2, 0, 0, 1] } as const
 

@@ -26,7 +26,7 @@ export interface SettingsPageProps {
 }
 
 /**
- * The settings page (DESIGN.md section 6.2): a page of its own, not part of a server's console. Three tabs, each with
+ * The settings page: a page of its own, not part of a server's console. Three tabs, each with
  * its own URL: Personal (the viewer's preferences), Server (the settings of one server) and, for the bot's owner only,
  * System.
  */

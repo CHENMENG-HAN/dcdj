@@ -127,7 +127,7 @@ function ListSkeleton() {
 }
 
 /**
- * The server's rankings (DESIGN.md section 6.6): the most played songs and the most active requesters, for this week,
+ * The server's rankings (docs/features/charts-and-history.md): the most played songs and the most active requesters, for this week,
  * this month or all time. A song can be added to the queue again (same rules as the history page); the requester
  * ranking is read-only, with the viewer's own row tinted. The kind and range live in component state only.
  */

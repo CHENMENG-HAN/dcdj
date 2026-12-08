@@ -1,5 +1,5 @@
 /**
- * Cover color for the full-screen player (DESIGN.md section 3.1): pick one dominant hue from the
+ * Cover color for the full-screen player (DESIGN.md "Color"): pick one dominant hue from the
  * cover's pixels, then re-express it at a fixed lightness so the text on top always has contrast.
  * Everything here is pure; the canvas sampling lives in features/player/useCoverColor.ts.
  */

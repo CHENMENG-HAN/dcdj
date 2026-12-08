@@ -214,7 +214,7 @@ export function QuizRound({ quiz, viewerId, serverOffset, myAnswer, cannotAnswer
     else if (revealOutcome === 'wrong') quizSfx.wrong()
   }, [phase, reveal, quiz.round, revealOutcome, meStanding?.streak])
 
-  // Keys 1–4 answer (DESIGN.md section 8: local to this view, like the queue's own keys).
+  // Keys 1–4 answer (DESIGN.md "Keyboard shortcuts": local to this view, like the queue's own keys).
   const pick = useRef<(choice: number) => void>(() => undefined)
   useEffect(() => {
     pick.current = (choice) => {

@@ -20,7 +20,7 @@ import { SettingRow, SettingsSection } from './SettingRow.tsx'
 const DEMO_TINT = { h: 175, c: 0.12 }
 
 /**
- * "Full-screen background" (DESIGN.md sections 4.2.1 and 6.2): six style cards with live previews, plus intensity and
+ * "Full-screen background" (DESIGN.md "Full-screen background effects"): six style cards with live previews, plus intensity and
  * speed. Previews use the last cover that played (or demo colors) and only move while on screen.
  */
 export function FxSection() {

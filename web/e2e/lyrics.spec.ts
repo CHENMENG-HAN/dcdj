@@ -4,7 +4,7 @@ import { expect, test } from './fixtures.ts'
 import { openGuild, queueSongs, resetBackend, settled } from './helpers.ts'
 
 /**
- * The lyrics tab of the full-screen player (DESIGN.md section 6.4), against the fake backend's canned lyrics
+ * The lyrics tab of the full-screen player (docs/features/lyrics.md), against the fake backend's canned lyrics
  * (bot/src/web/fakeLyrics.ts): c1 has LRCLIB + YouTube CC (ja, zh-Hant), c2 has synced Chinese lyrics,
  * c3 plain ones, c6 has YouTube CC only (ja, zh-Hant), c7 is instrumental.
  */

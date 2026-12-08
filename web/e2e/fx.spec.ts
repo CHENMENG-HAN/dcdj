@@ -3,7 +3,7 @@ import { type Page } from '@playwright/test'
 import { expect, test } from './fixtures.ts'
 import { openGuild, queueSongs, resetBackend, settled } from './helpers.ts'
 
-// Full-screen background styles (DESIGN.md 4.2.1): pick one in the personal settings, open the full-screen player and
+// Full-screen background styles (DESIGN.md "Full-screen background effects"): pick one in the personal settings, open the full-screen player and
 // see it drawn; Neon keeps the dark scheme under a light theme; reduced motion draws a still frame.
 
 const styles = (page: Page) => page.getByRole('radiogroup', { name: '背景風格' })

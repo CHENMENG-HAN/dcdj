@@ -20,7 +20,7 @@ export interface ShareDialogProps {
   onSave?: (guildIds: string[]) => Promise<string[] | undefined>
 }
 
-/** "Sharing…" (DESIGN.md section 6.5): which of the viewer's servers can see, play and copy this playlist or liked songs collection. */
+/** "Sharing…" (docs/features/playlists-and-favorites.md): which of the viewer's servers can see, play and copy this playlist or liked songs collection. */
 export function ShareDialog({ isOpen, onOpenChange, playlist, guilds, onSave }: ShareDialogProps) {
   const [busy, setBusy] = useState(false)
   return (

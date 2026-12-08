@@ -8,7 +8,7 @@ export interface CommandPaletteProps extends SearchHostProps {
 }
 
 /**
- * The search palette (DESIGN.md section 7.1): a modal 640px wide and at most 70vh tall, 12vh from
+ * The search palette (DESIGN.md "Search and command palette"): a modal 640px wide and at most 70vh tall, 12vh from
  * the top. The panel is unmounted while closed, so each opening starts with an empty input; the
  * guild page's cache keeps repeated searches instant.
  */

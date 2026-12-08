@@ -26,7 +26,7 @@ const queueTabSelected = () => expect(screen.getByRole('tab', { name: '佇列' }
 const panelGone = () => waitFor(() => expect(screen.queryByRole('tablist', { name: '面板分頁' })).toBeNull())
 
 describe('FullScreenPlayer', () => {
-  // The panel starts collapsed (DESIGN.md 4.2); most tests want it open, so they start from a stored "open".
+  // The panel starts collapsed (DESIGN.md "Full-screen player"); most tests want it open, so they start from a stored "open".
   beforeEach(() => {
     window.localStorage.clear()
     window.localStorage.setItem('dcdj:up-next-open', 'true')

@@ -48,7 +48,7 @@ export interface LyricsViewProps {
 
 const sourceOptionId = (o: Pick<LyricsSourceOption, 'source' | 'lang'>) => (o.source === 'youtube' ? `youtube:${o.lang ?? ''}` : 'lrclib')
 
-/** The lyrics tab's content: synced lines that follow the song, plain text, or an empty, loading or error state (DESIGN.md section 6.4). */
+/** The lyrics tab's content: synced lines that follow the song, plain text, or an empty, loading or error state (docs/features/lyrics.md). */
 export function LyricsView({ state, onRetry, onReport, onSelectSource, positionMs, paused, canSeek, onSeek }: LyricsViewProps) {
   if (state.kind === 'nothing') {
     return <EmptyState icon={<MusicNotesIcon />} title={msg.lyrics.nothingPlaying} className="flex-1 justify-center" />

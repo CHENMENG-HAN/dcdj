@@ -1,5 +1,5 @@
 /**
- * Shared class strings. The focus ring is DESIGN.md section 10: 2px --accent-text, offset 2px,
+ * Shared class strings. The focus ring is DESIGN.md "Accessibility": 2px --accent-text, offset 2px,
  * keyboard only (React Aria sets data-focus-visible for keyboard focus and not for mouse clicks).
  *
  * `outline-solid` is required: Tailwind 4's `outline-hidden` sets `--tw-outline-style: none`, and

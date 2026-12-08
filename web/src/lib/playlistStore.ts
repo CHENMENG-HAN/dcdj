@@ -2,7 +2,7 @@ import { api, ApiError, type PlaylistDetail, type PlaylistsView } from '@/api/cl
 import { msg } from '@/i18n/index.ts'
 
 /**
- * The viewer's playlists, cached at module level (DESIGN.md section 6.3, "資料更新"): playlists belong to the person, not to a
+ * The viewer's playlists, cached at module level (docs/features/playlists-and-favorites.md): playlists belong to the person, not to a
  * server, so one copy serves every page and menu. Anything that changes them calls `refreshPlaylists` (and the playlist's
  * own id when its songs changed); the copies that are on screen also refresh when the window gets focus again.
  * There is no stream for playlists, so this is the only way another tab's changes show up.

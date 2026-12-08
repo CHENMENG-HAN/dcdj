@@ -3,7 +3,7 @@ import { ShareDialog as UiShareDialog, type ShareDialogProps as UiShareDialogPro
 
 export type ShareDialogProps = UiShareDialogProps
 
-/** "Sharing…" (DESIGN.md section 6.5): which of the viewer's servers can see, play and copy this playlist. */
+/** "Sharing…" (docs/features/playlists-and-favorites.md): which of the viewer's servers can see, play and copy this playlist. */
 export function ShareDialog({ playlist, onSave, ...rest }: ShareDialogProps) {
   return (
     <UiShareDialog

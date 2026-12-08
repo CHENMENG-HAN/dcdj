@@ -1,5 +1,5 @@
 /**
- * The cover's colors for the full-screen background (DESIGN.md section 4.2.1): five k-means clusters of a 40x40
+ * The cover's colors for the full-screen background (DESIGN.md "Full-screen background effects"): five k-means clusters of a 40x40
  * sample, then toned per scheme so the text on top keeps its contrast. Pure; the canvas sampling is in
  * features/player/useCoverPalette.ts. Hue/saturation/lightness here is HSL (as in the approved prototype).
  */
