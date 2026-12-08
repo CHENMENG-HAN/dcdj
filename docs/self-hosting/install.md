@@ -37,22 +37,22 @@ dcdj needs only two files: `docker-compose.yml`, and `.env` for your settings, w
 
 ```sh
 mkdir dcdj && cd dcdj
-curl -fsSLO https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/docker-compose.yml
-curl -fsSL https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/.env.example -o .env
+curl -fsSLO https://raw.githubusercontent.com/chenmmh/dcdj/main/docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/chenmmh/dcdj/main/.env.example -o .env
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
 mkdir dcdj; cd dcdj
-curl.exe -fsSLO https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/docker-compose.yml
-curl.exe -fsSL https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/.env.example -o .env
+curl.exe -fsSLO https://raw.githubusercontent.com/chenmmh/dcdj/main/docker-compose.yml
+curl.exe -fsSL https://raw.githubusercontent.com/chenmmh/dcdj/main/.env.example -o .env
 ```
 
 Or clone the repository instead, which also lets `git pull` update `docker-compose.yml` later. This works on every platform:
 
 ```sh
-git clone https://github.com/CHENMENG-HAN/dcdj.git
+git clone https://github.com/chenmmh/dcdj.git
 cd dcdj
 cp .env.example .env
 ```
@@ -111,7 +111,7 @@ See [Using dcdj](../usage.md) for every command.
 DCDJ_VERSION=0.1.0
 ```
 
-The available versions are on the [releases page](https://github.com/CHENMENG-HAN/dcdj/releases). See [Upgrade](operations.md#upgrade).
+The available versions are on the [releases page](https://github.com/chenmmh/dcdj/releases). See [Upgrade](operations.md#upgrade).
 
 ## Build from source
 

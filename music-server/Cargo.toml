@@ -1,9 +1,9 @@
 [package]
 name = "music-server"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 license = "MIT"
-repository = "https://github.com/CHENMENG-HAN/dcdj"
+repository = "https://github.com/chenmmh/dcdj"
 
 [dependencies]
 async-trait = "0.1"

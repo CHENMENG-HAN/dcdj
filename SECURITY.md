@@ -15,8 +15,8 @@ dcdj is maintained by one person in their spare time. Security fixes go into the
 
 Report it privately through GitHub instead:
 
-1. Open the [Security tab](https://github.com/CHENMENG-HAN/dcdj/security) of this repository.
-2. Click **Report a vulnerability**. You can also go straight to the [new advisory form](https://github.com/CHENMENG-HAN/dcdj/security/advisories/new).
+1. Open the [Security tab](https://github.com/chenmmh/dcdj/security) of this repository.
+2. Click **Report a vulnerability**. You can also go straight to the [new advisory form](https://github.com/chenmmh/dcdj/security/advisories/new).
 
 Please include:
 

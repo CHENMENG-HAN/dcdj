@@ -22,9 +22,9 @@ docker compose pull
 docker compose up -d
 ```
 
-If the release notes say `docker-compose.yml` changed, download it again first (`curl -fsSLO https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/docker-compose.yml`), or run `git pull` if you cloned the repository.
+If the release notes say `docker-compose.yml` changed, download it again first (`curl -fsSLO https://raw.githubusercontent.com/chenmmh/dcdj/main/docker-compose.yml`), or run `git pull` if you cloned the repository.
 
-With a pinned `DCDJ_VERSION`, change the version in `.env` first. Read the [release notes](https://github.com/CHENMENG-HAN/dcdj/releases) before upgrading: they call out changes you need to make to your configuration.
+With a pinned `DCDJ_VERSION`, change the version in `.env` first. Read the [release notes](https://github.com/chenmmh/dcdj/releases) before upgrading: they call out changes you need to make to your configuration.
 
 The database is migrated automatically when the new bot starts. [Back it up](#back-up-the-database) first, so you can go back to the older version if you need to.
 

@@ -96,7 +96,7 @@ spotifyCovers?.start();
 const lyrics =
   cfg.lyricsEnabled && cfg.web
     ? new LyricsService({
-        client: createLrclibClient({ userAgent: `dcdj/${botVersion || "0"} (+https://github.com/CHENMENG-HAN/dcdj)` }),
+        client: createLrclibClient({ userAgent: `dcdj/${botVersion || "0"} (+https://github.com/chenmmh/dcdj)` }),
         cache: db.lyrics,
         subtitles: { list: (url) => music.getSubtitles(url) },
         log,

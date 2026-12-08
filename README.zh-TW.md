@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/CHENMENG-HAN/dcdj/actions/workflows/ci.yml"><img src="https://github.com/CHENMENG-HAN/dcdj/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/CHENMENG-HAN/dcdj/releases"><img src="https://img.shields.io/github/v/release/CHENMENG-HAN/dcdj?sort=semver" alt="Release"></a>
+  <a href="https://github.com/chenmmh/dcdj/actions/workflows/ci.yml"><img src="https://github.com/chenmmh/dcdj/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/chenmmh/dcdj/releases"><img src="https://img.shields.io/github/v/release/chenmmh/dcdj?sort=semver" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
 </p>
 
@@ -59,8 +59,8 @@
 
 ```sh
 mkdir dcdj && cd dcdj
-curl -fsSLO https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/docker-compose.yml
-curl -fsSL https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/.env.example -o .env
+curl -fsSLO https://raw.githubusercontent.com/chenmmh/dcdj/main/docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/chenmmh/dcdj/main/.env.example -o .env
 nano .env
 ```
 
@@ -68,8 +68,8 @@ nano .env
 
 ```powershell
 mkdir dcdj; cd dcdj
-curl.exe -fsSLO https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/docker-compose.yml
-curl.exe -fsSL https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/.env.example -o .env
+curl.exe -fsSLO https://raw.githubusercontent.com/chenmmh/dcdj/main/docker-compose.yml
+curl.exe -fsSL https://raw.githubusercontent.com/chenmmh/dcdj/main/.env.example -o .env
 notepad .env
 ```
 
