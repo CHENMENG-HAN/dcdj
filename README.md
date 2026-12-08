@@ -45,7 +45,7 @@
 
 You need:
 
-- A machine that stays on, with [Docker](https://docs.docker.com/engine/install/): a home server, a NAS, a Raspberry Pi 4/5 or a desktop with Docker Desktop.
+- A machine that stays on, with [Docker](docs/self-hosting/install.md#what-you-need): a home server, a NAS, a Raspberry Pi 4/5 or a desktop with Docker Desktop.
 - A Discord bot token. [Create one in five minutes](docs/getting-started/discord-setup.md).
 
 > [!TIP]
@@ -53,13 +53,27 @@ You need:
 
 ### 1. Get the bot playing (about 10 minutes)
 
+Download the two files dcdj needs and open `.env`:
+
+**Linux / macOS**
+
 ```sh
 mkdir dcdj && cd dcdj
 curl -fsSLO https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/docker-compose.yml
 curl -fsSL https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/.env.example -o .env
+nano .env
 ```
 
-Open `.env` and paste your bot token after `DISCORD_TOKEN=`. That is the only setting you need. Then start dcdj and check it:
+**Windows (PowerShell)**
+
+```powershell
+mkdir dcdj; cd dcdj
+curl.exe -fsSLO https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/docker-compose.yml
+curl.exe -fsSL https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/.env.example -o .env
+notepad .env
+```
+
+Paste your bot token after `DISCORD_TOKEN=` and save. That is the only setting you need. Then start dcdj and check it, with the same commands on every platform:
 
 ```sh
 docker compose up -d
@@ -67,6 +81,8 @@ docker compose run --rm bot check-config
 ```
 
 `check-config` should end with `All checks passed.` Now [invite the bot](docs/getting-started/discord-setup.md#3-invite-the-bot-to-your-server), join a voice channel and run `/play` with a song name or a link.
+
+Stuck, or want the details (installing Docker, starting on boot, pinning a version, building from source)? See the [full install guide](docs/self-hosting/install.md).
 
 ### 2. Open the web console (5 more minutes)
 
