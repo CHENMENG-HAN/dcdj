@@ -1,6 +1,6 @@
 # 一起聽與房間即時動態（M21 / M23）
 
-> 實作位置：`bot/src/web/hub.ts`、`bot/src/web/activity.ts`、`web/src/features/player/ListenersView.tsx`、`web/src/lib/roomActivity.ts`
+> 實作位置：`bot/src/web/hub.ts`、`bot/src/web/roomActivity.ts`、`bot/src/web/listeners.ts`、`web/src/features/player/ListenersView.tsx`、`web/src/lib/roomActivity.ts`
 
 ## 資料來源與即時推送
 

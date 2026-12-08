@@ -1,6 +1,6 @@
 # 播放歷史、排行榜與首頁區塊（M8 / M14 / M15 / M19）
 
-> 實作位置：`bot/src/plays.ts`、`bot/src/historyStore.ts`、`bot/src/chartsStore.ts`、`web/src/features/home/`、`web/src/features/charts/`、`web/src/features/history/`
+> 實作位置：`bot/src/plays.ts`、`bot/src/history.ts`、`bot/src/database.ts`（歷史與排行查詢）、`web/src/features/home/`、`web/src/features/charts/`、`web/src/features/history/`
 
 ## 播放歷史與佇列還原
 

@@ -1,6 +1,6 @@
 # 歌單、公開分享與個人收藏（M10 / M14 / M18）
 
-> 實作位置：`bot/src/playlistStore.ts`、`bot/src/favoritesStore.ts`、`web/src/features/playlists/`、`web/src/features/favorites/`
+> 實作位置：`bot/src/playlists.ts`、`bot/src/favorites.ts`、`bot/src/sharedPlaylists.ts`、`web/src/features/playlists/`、`web/src/features/favorites/`
 
 ## 資料歸屬與權限邊界
 
