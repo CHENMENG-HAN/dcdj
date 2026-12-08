@@ -105,7 +105,7 @@ Running dcdj on another machine? Forward the port with `ssh -L 3235:localhost:32
 
 ## How it works
 
-Two services: a TypeScript bot (discord.js, Fastify, SQLite) that talks to Discord and serves the web console, and a Rust audio engine (Songbird, yt-dlp) that holds the voice connections, with Discord's DAVE end-to-end encryption. Restarting the bot doesn't stop the music. See [ARCHITECTURE.md](docs/ARCHITECTURE.md) (in Traditional Chinese) and the [roadmap](docs/ROADMAP.md).
+Two services: a TypeScript bot (discord.js, Fastify, SQLite) that talks to Discord and serves the web console, and a Rust audio engine (Songbird, yt-dlp) that holds the voice connections, with Discord's DAVE end-to-end encryption. Restarting the bot doesn't stop the music. See [ARCHITECTURE.md](docs/ARCHITECTURE.md) and the [roadmap](docs/ROADMAP.md).
 
 ## Contributing
 

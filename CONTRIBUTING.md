@@ -7,7 +7,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Re
 ## Before you start
 
 - **Bugs:** open an issue with the bug report template first, unless the fix is a few lines.
-- **Features:** open a feature request and wait for a reply before writing code. Check [`docs/ROADMAP.md`](docs/ROADMAP.md) first: some ideas are listed as non-goals.
+- **Features:** open a feature request and wait for a reply before writing code. Check [`docs/ROADMAP.md`](docs/ROADMAP.md) first to see what already exists and what is planned.
 - **Docs and typos:** send a pull request directly.
 
 ## Repository layout
