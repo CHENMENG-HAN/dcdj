@@ -1,4 +1,4 @@
-# Synced lyrics and YouTube captions (M11 / M20)
+# Synced lyrics and YouTube captions
 
 > Implementation: `bot/src/lyrics/`, `music-server/src/source.rs` (`GetSubtitles`), `web/src/features/player/LyricsView.tsx`
 

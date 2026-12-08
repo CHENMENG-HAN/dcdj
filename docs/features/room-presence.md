@@ -1,4 +1,4 @@
-# Listen together and live room activity (M21 / M23)
+# Listen together and live room activity
 
 > Implementation: `bot/src/web/hub.ts`, `bot/src/web/roomActivity.ts`, `bot/src/web/listeners.ts`, `web/src/features/player/ListenersView.tsx`, `web/src/lib/roomActivity.ts`
 

@@ -1,4 +1,4 @@
-# Playlists, sharing, and liked songs (M10 / M14 / M18)
+# Playlists, sharing, and liked songs
 
 > Implementation: `bot/src/playlists.ts`, `bot/src/favorites.ts`, `bot/src/sharedPlaylists.ts`, `web/src/features/playlists/`, `web/src/features/favorites/`
 

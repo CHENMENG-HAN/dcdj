@@ -1,4 +1,4 @@
-# Play history, charts, and home sections (M8 / M14 / M15 / M19)
+# Play history, charts, and home sections
 
 > Implementation: `bot/src/plays.ts`, `bot/src/history.ts`, `bot/src/database.ts` (history and chart queries), `web/src/features/home/`, `web/src/features/charts/`, `web/src/features/history/`
 
@@ -12,7 +12,7 @@
 
 ## Server charts (`plays`)
 
-- **Why it's separate from `history`**: `history` keeps only 1000 entries, which isn't enough for long-term charts; `plays` has no row limit, and the initial migration imported existing history.
+- **Why it's separate from `history`**: `history` keeps only 1000 entries, which isn't enough for long-term charts; `plays` has no row limit.
 - **Qualifying play (`bot/src/plays.ts`, a pure state machine)**:
   - Tracks each song's start time and accumulated pause time, and computes the actual listening time `listened` at the end.
   - A row is written only when the track finished naturally (`FINISHED`) or `listened >= min(30 s, half the track length)` (30 s when the length is unknown); the track playing when the bot restarts is not counted.
@@ -29,4 +29,4 @@
   3. My playlists (with a pinned "Liked Songs" card first)
   4. Trending this week (top 10)
   5. Recently played (latest 12, deduplicated by `url`)
-- Empty rows are hidden automatically. Sections can be reordered with drag handles or the keyboard `↑ / ↓`, hidden individually, or reset in one click. The preference is synced to `localStorage` and `user_prefs` (unknown old section IDs are ignored).
+- Empty rows are hidden automatically. Sections can be reordered with drag handles or the keyboard `↑ / ↓`, hidden individually, or reset in one click. The preference is synced to `localStorage` and `user_prefs` (unknown section IDs are ignored).

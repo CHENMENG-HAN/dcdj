@@ -1,212 +1,187 @@
-# 猜歌（M25）
+# Music quiz
 
-> 重寫版，取代 2026-12-01 隨舊電台一起移除的 M22（公開前的舊版）。舊程式只作參考，不復原。
-> 實作位置：`music-server/src/{player,source,service}.rs`、`bot/src/quiz/`、`web/src/features/quiz/`。
-> 第一優先是**流暢**，其次才是「有趣」。任何功能若會破壞下方效能預算，就不做。
-> 分階段交付：**M25a**（核心迴圈，已完成）→ **M25b**（題型＋沉浸劇院，已完成；道具、出題者模式與部分賽後回顧延後）→ **M25c**（派對多模式＋大廳升級）→ **M25d**（即時社交層）。M25b～M25d 皆只動 `bot` 與 `web`，不更動 `music-server` 音訊管線，嚴守下方效能預算。
+> Implementation: `music-server/src/{player,source,service}.rs`, `bot/src/quiz/`, `web/src/features/quiz/`.
+> **Smoothness** comes first, "fun" second. Any feature that would break the performance budget below is not built.
 
-## 效能預算（驗收標準）
+## Performance budget (acceptance criteria)
 
-在 Docker 部署環境，電台、排行榜、外部網址三種題庫各跑 10 局，P50 必須全數達標：
+In a Docker deployment, running 10 games each from radio, charts, and external URL sources, every P50 must be met:
 
-| 指標 | 預算 | 量測來源 |
+| Metric | Budget | Measured by |
 |---|---|---|
-| 揭曉結束 → 下一題出聲 | ≤ 300 ms | music-server `gap_ms` |
-| 點擊作答 → UI 回饋 | ≤ 100 ms | 樂觀更新，不等 HTTP / SSE |
-| 大廳準備 10 題（電台／排行榜／歌單） | ≤ 15 s | bot `quiz prepare` 計時 |
-| 大廳準備 10 題（外部網址） | ≤ 30 s | 同上 |
-| 遊戲中壞歌被玩家察覺 | 0 次 | 由備用歌頂替，不出現在任何畫面 |
+| End of reveal → next question audible | ≤ 300 ms | music-server `gap_ms` |
+| Click answer → UI feedback | ≤ 100 ms | optimistic update, without waiting for HTTP / SSE |
+| Lobby prepares 10 questions (radio / charts / playlists) | ≤ 15 s | bot `quiz prepare` timing |
+| Lobby prepares 10 questions (external URL) | ≤ 30 s | same |
+| Broken tracks noticed by players during a game | 0 | replaced by spare tracks, never shown on any screen |
 
-- **前 3 題就緒即可開局**；其餘邊玩邊準備：準備進度維持領先目前題號 4 題（`LOOKAHEAD_ROUNDS`），不在大廳一次備齊整局。每題準備都要打 YouTube（Spotify 歌先搜尋、再解析），一次全打會讓伺服器 IP 被 YouTube 判定為機器人。
-- 開局後的關鍵路徑上**永不等 yt-dlp**：所有解析、驗證、片段起點計算都在大廳或前一題期間完成。
+- **The game can start once the first 3 questions are ready**; the rest are prepared during play, staying 4 questions ahead of the current one (`LOOKAHEAD_ROUNDS`) instead of preparing the whole game in the lobby. Every question needs YouTube requests (Spotify tracks are searched, then resolved), and firing them all at once would get the server IP flagged as a bot by YouTube.
+- Once the game starts, the critical path **never waits on yt-dlp**: all resolving, validation, and clip start calculation happen in the lobby or during the previous question.
 
-## 教訓（M22 與 M16 → M24）
+## Design principles
 
-- 關鍵路徑上等 yt-dlp 是卡頓的主因；背景預熱 + 預先開好暫停中的 handle 才能做到無縫。
-- 專為單一功能設計的 RPC（M22 的 `PrepareClip` / `ClearPreparedClip` / `TrackPlayable`）讓 music-server 長出第二套播放路徑，難以維護。本次只加**通用**能力，遊戲走一般佇列。
-- 題庫來源與功能耦合（M22 依賴舊電台）會讓移除或重做連帶出事；本次題庫只透過唯讀介面取歌。
+- Waiting on yt-dlp in the critical path is the main cause of stutter; seamless play needs background warming plus a paused handle opened ahead of time.
+- music-server gets only **general-purpose** capabilities, never a second playback path for one feature; the game uses the regular queue.
+- The quiz reads its question pool only through read-only interfaces, so it isn't coupled to any other feature's internals.
 
-## 範圍
+## Scope
 
-- 只在網頁控制台作答；**不新增 Discord 指令**（Discord 只發開局與結算訊息）。
-- 聲音走 Discord 語音頻道，所有人聽同一個音源。
-- 只有四選一，**不做自由輸入**（YouTube 標題太髒，誤判會讓人挫折）。
-- 不做：猜年代（無可靠發行年份資料）、跳過本題投票、瀏覽器端播放。
+- Answering happens only in the web console; **no new Discord commands** (Discord only gets the start and results messages).
+- Audio plays through the Discord voice channel, so everyone hears the same source.
+- Four choices only, **no free-text answers** (YouTube titles are too messy, and false negatives are frustrating).
+- Not built: guess the year (no reliable release-year data), vote to skip a question, in-browser playback.
 
-## 參與與流程
+## Participation and flow
 
-- **作答資格**：與 Bot 同語音頻道的人；伺服器其他成員可**觀戰**（看排名與揭曉，不能作答）。
-- **開局**：佇列空時任何有控制權的人都能開；佇列有歌時限 DJ（DJ 模式未啟用時等同一般控制權）。開局時以 `saved_queue` 快照現有佇列並接管播放，遊戲結束後**自動還原**原佇列與播放位置。
-- **主持人**：開局者。大廳設定：
-  - 題庫（見下節）
-  - 題數 `5 / 10 / 15 / 20`（預設 10）
-  - 作答秒數 `10 / 15 / 20 / 30`（預設 15）
-  - 題型 `前奏 / 副歌 / 混合`（預設混合）
-- **加入**：語音頻道內的人一鍵加入；**可中途加入**，從 0 分開始。
-- **離開語音**：保留分數但不能作答，回來可繼續。
-- **主持權轉移**：主持人離開語音頻道時，交給在頻道中最久的參加者；語音頻道沒有真人時遊戲結束並還原佇列。
-- 主持人可「提前結束」。bot 重啟時遊戲結束（狀態只在記憶體），原佇列由 `saved_queue` 還原。
+- **Who can answer**: people in the bot's voice channel; other server members can **spectate** (see rankings and reveals, but not answer).
+- **Starting**: with an empty queue, anyone with control can start; with tracks in the queue, only DJs can (when DJ mode is off, this is the same as regular control). Starting snapshots the current queue to `saved_queue` and takes over playback; when the game ends, the original queue and position are **restored automatically**.
+- **Host**: whoever started the game. Lobby settings:
+  - Question pool (see next section)
+  - Questions: `5 / 10 / 15 / 20` (default 10)
+  - Answer time in seconds: `10 / 15 / 20 / 30` (default 15)
+  - Question type: `guess the song / guess the artist`
+  - Clip: `intro / chorus / mixed` (default mixed)
+- **Joining**: people in the voice channel join with one click; **joining mid-game is allowed**, starting from 0 points.
+- **Leaving voice**: the score is kept but you can't answer; you can continue when you come back.
+- **Host handover**: when the host leaves the voice channel, the participant who has been in the channel longest becomes host; when no humans remain in the voice channel, the game ends and the queue is restored.
+- The host can "end early". A bot restart ends the game (state lives only in memory), and `saved_queue` restores the original queue.
 
-### 階段
+### Phases
 
-`lobby`（大廳，背景準備）→ `countdown`（5 秒）→ `guessing`（作答）→ `reveal`（揭曉 5 秒）→ 下一題的 `guessing` … → `results`（結算）。
+`lobby` (background preparation) → `countdown` (5 s) → `guessing` → `reveal` (5 s) → next question's `guessing` … → `results`.
 
-## 題庫
+## Question pool
 
-| 來源 | 說明 |
+| Source | Notes |
 |---|---|
-| 伺服器排行榜／歷史 | `plays` 與 `history`（「我們群組自己的歌」） |
-| 電台類別台 | M24 電台池（SQLite，只讀） |
-| 歌單與收藏 | 自己的歌單、喜歡的歌曲，以及本伺服器可見的公開歌單／收藏 |
-| 外部網址 | YouTube 播放清單或 Spotify 播放清單 |
+| Server charts / history | `plays` and `history` ("our group's own songs") |
+| Radio genre stations | Radio station pools (SQLite, read-only) |
+| Playlists and liked songs | Your own playlists and liked songs, plus shared playlists / liked songs visible in this server |
+| External URL | A YouTube or Spotify playlist |
 
-- 外部網址只展開清單後隨機抽「題數 + 3」首做完整解析，不解析整張；Spotify 只對抽中的歌做 YouTube 比對。清單最多讀 500 首（`MAX_CANDIDATES`），**不**套用歌單匯入上限（`maxPlaylistTracks`），讓大歌單後段的歌也抽得到。
-- 可用歌數少於「題數 + 4」時拒絕開局並說明原因。
-- 每局最多準備「題數 + 3」首：多出的是**備用歌**，準備或開播失敗時默默頂替。
-- YouTube 封鎖（music-server 回報 `youtube is temporarily blocking this server`）時直接結束遊戲，所有人收到通知。
+- For external URLs, the playlist is expanded and only "questions + 3" random tracks get a full resolve, not the whole list; Spotify tracks are matched to YouTube only when picked. Up to 500 tracks are read from the playlist (`MAX_CANDIDATES`), **without** the playlist import limit (`maxPlaylistTracks`), so tracks deep in big playlists can be picked too.
+- With fewer than "questions + 4" usable tracks, the game refuses to start and explains why.
+- Each game prepares at most "questions + 3" tracks: the extras are **spare tracks** that silently stand in when preparation or playback fails.
+- On a YouTube block (music-server reports `youtube is temporarily blocking this server`), the game ends right away and everyone is notified.
 
-### 不重複
+### Question types
 
-- **同一局**：同一首歌只出一次。「同一首」指網址相同，或正規化後的「歌名＋歌手」相同（MV 與歌詞版、重新上傳、兩首 Spotify 歌比對到同一支 YouTube）。同名但不同歌手（翻唱）視為不同首。
-- **跨局**：每個伺服器記住最近 200 首**真的播放並揭曉過**的正解（`quiz_played` 表，以網址與歌名＋歌手兩種鍵記錄；備用歌與失敗的題不算）。開新局時先出**沒出過**的歌（隨機），題庫不夠才輪到出過的，且**最久沒出的先出**。
-- 兩組內都是歌名乾淨的歌先準備，不確定的歌（等 yt-dlp metadata 補救）在後。
-- 出題者模式重建待準備清單時，以候選網址排除已準備的歌（Spotify 歌的實際播放網址與候選網址不同）。
+- **Guess the song** / **guess the artist**, independent of the clip setting. Both have the same eligibility: the name must be high-confidence, and the artist can come from metadata or be cleanly parsed from an "Artist - Title" title (most MVs have no yt-dlp `artist`).
+- Guess the artist: each artist is **the answer at most once** per game, unless no other artist is left among the candidates. Preparation also cycles through every artist once first.
+- When the pool yields fewer than 3 questions, the lobby closes and the web explains why in a toast (guess the artist has its own hint, `notice` event `quizNotEnough`); with at least 3 but fewer than the chosen number, the game starts with the actual number.
 
-## 歌名正規化（Q9）
+### No repeats
 
-每首歌的顯示名稱依序取第一個有值者：
+- **Within a game**: each song appears once. "The same song" means the same URL, or the same normalized "title + artist" (MV and lyric versions, re-uploads, two Spotify tracks matched to the same YouTube video). Same title with a different artist (covers) counts as a different song.
+- **Across games**: each server remembers the last 200 answers that were **actually played and revealed** (`quiz_played` table, keyed by URL and by title + artist; spares and failed questions don't count). New games first use songs **not yet played** (randomly), and only when the pool runs short do played songs come back, **least recently played first**.
+- Within both groups, songs with clean titles are prepared first, and uncertain ones (waiting for yt-dlp metadata) come last.
 
-1. Spotify metadata（題庫來自 Spotify 時）
-2. yt-dlp 的 `track` + `artist`（`TrackInfo.track_name` / `artist`，完整解析後才有）
-3. `bot/src/lyrics/title.ts` 的 `parseTrackTitle(title, channel)`
+## Title normalization
 
-- 四個選項一律顯示為「**歌名**」主標 + 「歌手」副標，同一格式，避免格式本身洩題（例如只有正解帶「Official MV」）。
-- **信心判定**：只靠第 3 種來源、且拆不出歌手或清理後仍有殘留括號／標記的歌，**不當正解**，最多當干擾選項。
-- 正規化在大廳準備階段完成，不增加開局後延遲。
+Each song's display name uses the first available of:
 
-## 干擾選項（Q16）
+1. Spotify metadata (when the pool comes from Spotify)
+2. yt-dlp `track` + `artist` (`TrackInfo.track_name` / `artist`, available only after a full resolve)
+3. `parseTrackTitle(title, channel)` from `bot/src/lyrics/title.ts`
 
-- 從**同一個題庫**抽，只用高信心名稱；干擾選項只需名字，不需解析。
-- 優先**同語言文字**（中文、日文、韓文、拉丁分開），避免一眼刪去：歌名有假名算日文、有諺文算韓文；只有漢字時看歌手名，有假名算日文、有諺文算韓文，否則算中文（全漢字的日文歌名配上沒有假名的歌手名，仍會被當成中文）。
-- 四個選項的歌名與歌手皆不重複；「猜歌名」題避開正解歌手的其他歌。
-- 題庫高信心歌數 < 8 時，從同語系電台池補干擾選項。
-- 本局前面題目**已出現過**的干擾選項排到最後，只有其他名字都不夠用時才再出現。
-- **選項封面**：四個選項**都有**封面才顯示，否則全部不顯示（正解是真的播放、比對過 YouTube 的歌，最容易有封面，只有它有就等於洩漏答案）。封面優先用題庫本身的（專輯封面），沒有才用比對到的影片縮圖。Spotify 歌單的歌沒有附封面（embed 頁不提供），出題時對正解與選中的干擾選項逐首向 Spotify 查（`GET /tracks/{id}`，有快取）。
+- All four choices are shown the same way, "**title**" as the heading + "artist" as the subtitle, so the format itself never gives the answer away (for example, only the answer having "Official MV").
+- **Confidence**: a song that relies only on source 3 and either has no parsable artist or still has leftover brackets / tags after cleanup **is never an answer**; at most it's a distractor.
+- Normalization happens during lobby preparation and adds no delay once the game starts.
 
-## 片段起點（Q11）
+## Distractors
 
-- **前奏題**：有歌詞時從第一句演唱（略過作詞作曲等標示行與「oh oh」類填充）前 4 秒開始，先聽到前奏尾段再進人聲；沒有歌詞時從 0 開始。都會由 music-server 跳過開頭靜音（MV 黑畫面等）。
-- **副歌題**：若有同步歌詞快取（LRCLIB 或 YouTube 人工字幕），取**重複次數最多的那句歌詞**的時間點作為副歌起點；沒有歌詞時，在曲長 30%～60% 隨機取點並跳過靜音。
-- 歌詞抓取在大廳背景進行（兩種題型都抓），抓不到就退回上述做法，不阻塞準備。
-- **混合**：有歌詞的歌各半機率出前奏或副歌；沒有歌詞的歌一律出副歌題（曲中段），因為 MV 開頭常是對白、音效或很長的器樂段落，聽不到人聲。
+- Drawn from the **same pool**, using high-confidence names only; distractors need only a name, not a resolve.
+- **Same script** is preferred (Chinese, Japanese, Korean, and Latin kept apart) so nothing can be ruled out at a glance: a title with kana counts as Japanese and one with hangul as Korean; with only Han characters, the artist name decides (kana → Japanese, hangul → Korean, otherwise Chinese; an all-Han Japanese title with an artist name without kana is still treated as Chinese).
+- Titles and artists are unique across the four choices; "guess the song" questions avoid other songs by the answer's artist.
+- When the pool has fewer than 8 high-confidence songs, distractors are filled in from radio station pools in the same language.
+- Distractors **already shown** earlier in the game go to the back and reappear only when no other names are left.
+- **Choice covers**: shown only when **all four** choices have one, otherwise none are shown (the answer is actually played and matched to YouTube, so it's the most likely to have a cover; showing only its cover would give it away). Covers from the pool itself (album art) come first, falling back to the matched video's thumbnail. Spotify playlist tracks have no covers (the embed page doesn't provide them), so the answer and the chosen distractors are looked up on Spotify one by one (`GET /tracks/{id}`, cached).
 
-## 計時與計分（Q15）
+## Clip start
 
-- **伺服器時鐘為準**：每題起點 = bot 收到該曲 `TrackStarted` 的時間；SSE 帶伺服器時間戳，前端估算時差後顯示倒數。作答時間 = 伺服器收到答案時間 − 起點。
-- **答對**：基礎 1000 分。起點後 1.5 秒內作答得滿分（吸收 Discord 語音延遲差），之後線性降至截止時的 500 分。
-- **答錯**：0 分，不倒扣（M25b 加倍下注除外）。
-- **連對**：每連對一題 +10%，上限 +50%。
-- 所有能作答的人都答完即提早揭曉。
+- **Intro**: with lyrics, starts 4 s before the first sung line (skipping credit lines and "oh oh" fillers), so the end of the intro leads into the vocals; without lyrics, starts at 0. In both cases music-server skips leading silence (black MV openings and the like).
+- **Chorus**: with cached synced lyrics (LRCLIB or YouTube manual captions), the time of the **most repeated lyric line** is used as the chorus start; without lyrics, a random point between 30% and 60% of the track, skipping silence.
+- Lyrics are fetched in the lobby background (for both clip types); if none are found, it falls back as above without blocking preparation.
+- **Mixed**: songs with lyrics get intro or chorus with equal chance; songs without lyrics always get a chorus clip (mid-track), because MV openings are often dialogue, sound effects, or long instrumental sections with no vocals.
 
-## 揭曉與結算（Q18）
+## Timing and scoring
 
-- **揭曉（5 秒）**：歌**繼續播**；封面由模糊轉清晰並套用 M17 取色背景；每個選項下方顯示選它的人的頭像；提供「♥ 加入收藏」。
-- **結算**：前三名頒獎台；小獎項（最快答對、最長連對、全對）；「把這局的歌存成歌單」。結算畫面保留 3 分鐘，各人各自離開：網頁的「再開一局」只把自己帶回開局畫面，不影響其他人；只剩結算的那局**不擋新局**，任何人開新局時會直接取代它（其他人隨即看到新的大廳）。
+- **The server clock rules**: each question starts when bot receives that track's `TrackStarted`; SSE carries server timestamps, and the frontend estimates the clock offset to show the countdown. Answer time = time the server received the answer − start.
+- **Correct**: base 1000 points. Answers within 1.5 s of the start get full points (absorbing Discord voice latency differences), then it drops linearly to 500 at the deadline.
+- **Wrong**: 0 points, no penalty.
+- **Streak**: +10% per consecutive correct answer, capped at +50%.
+- The reveal comes early once everyone who can answer has answered.
 
-## 防劇透與防作弊（Q12、Q20）
+## Reveal and results
 
-- 遊戲期間隱藏或遮罩目前歌名：播放列、全螢幕（標題、封面、歌詞）、Discord Now Playing 訊息（改顯示「猜歌進行中」）、房間動態、歷史與佇列畫面。
-- 遊戲用歌**不寫入 `history` 與 `plays`**。
-- 正解在揭曉前**絕不出現在任何 API 回應或 SSE**；作答期間只公開「誰已作答」與人數，誰選了什麼到揭曉才公布（自己的選擇另由 `GET /quiz` 的 `myAnswer` 取得）。
-- 遊戲用歌以 `requestedBy = "quiz"` 辨識：網頁狀態只顯示遮罩標題（無網址、封面、頻道），歌詞 API 回 404，「從佇列建立歌單」略過，房間動態與按讚不記錄。
-- **遊戲進行中鎖定播放**：網頁只開放猜歌 API（其餘控制回 `409 quiz_active`）；Discord 只開放 `/web`，Now Playing 與復原按鈕同樣拒絕。autoplay、電台與閒置離開在遊戲中暫停。
+- **Reveal (5 s)**: the song **keeps playing**; the cover sharpens from blurred and the cover-based palette background is applied; each choice shows the avatars of who picked it; a "♥ Like" button is offered.
+- **Results**: a top-three podium; small awards (fastest correct answer, longest streak, perfect game); "save this game's songs as a playlist". The results screen stays for 3 minutes and everyone leaves on their own: the web's "Play again" only takes you back to setup without affecting others; a game showing only results **doesn't block a new game**, and whoever starts one replaces it (everyone else sees the new lobby right away).
 
-## 跨服務契約變更（Q14）
+## Spoiler and cheat protection
 
-只加通用能力，一般播放同樣受益：
+- During a game, the current title is hidden or masked everywhere: the player bar, full screen (title, cover, lyrics), the Discord Now Playing message (shows "Quiz in progress" instead), room activity, history, and the queue view.
+- Game tracks are **not written to `history` or `plays`**.
+- The answer **never appears in any API response or SSE before the reveal**; during answering only "who has answered" and the count are public, and who picked what is revealed only at the reveal (your own choice comes from `GET /quiz`'s `myAnswer`).
+- Game tracks are identified by `requestedBy = "quiz"`: the web state shows only a masked title (no URL, cover, or channel), the lyrics API returns 404, "create playlist from queue" skips them, and room activity and likes don't record them.
+- **Playback is locked during a game**: the web allows only the quiz API (other controls return `409 quiz_active`); Discord allows only `/web`, and Now Playing and undo buttons are rejected too. Autoplay, radio, and idle leave are paused during the game.
 
-1. **`TrackInfo.start_position_ms`**：每首歌自己的起播位置；預取時就在該位置開好暫停中的 handle，切題以 `Skip` 達成 ≤ 300 ms 空檔。
-2. **`TrackInfo.skip_leading_silence`**：開 handle 時以 ffmpeg `silenceremove` 跳過開頭靜音（與 loudnorm 串成同一條濾鏡鏈；在預取時發生，不增加延遲）。
-3. **`TrackInfo.open_early`**：一成為佇列最前就預先開好（暫停），不等目前曲目剩 15 秒。猜歌每題都會被提前切掉，必須靠它才能讓下一題的 handle 在揭曉前就緒。
-4. **`Prepare(urls)` RPC**：前景同步完整解析（每次最多 25 個、同時 2 個），逐一回傳是否可播與 metadata（`track`、`artist`、曲長），並寫入 info 快取（4 小時 TTL，上限 256 筆）。bot 每個伺服器同時只發一個 `Prepare`，因此每伺服器最多佔 2 個 yt-dlp 名額，不餓死一般點歌。
+## Cross-service contract
 
-1～3 在曲目開播後即清除，之後的重播（上一首、循環）一律從頭開始。遊戲直接使用一般佇列：當前曲 = 本題；下一題（帶 `open_early`）在**本題揭曉時**才排到佇列最前，music-server 預先開好並立即 `make_playable` 解析（Songbird 對暫停中的曲目不會自行解析）。
+Only general-purpose capabilities, which regular playback benefits from too:
 
-- 作答期間佇列裡沒有下一題：本題的歌若提早結束或失敗，不會有別題的歌接著播出（否則題目與聲音會錯位）。
-- 本題的歌在作答中結束（`FINISHED`）或失敗時，重新開一次同一個片段（每題一次），作答計時照走。
-- 揭曉中本題的歌先結束、music-server 自行播起下一題時，先 `Pause` 留著，下一題開始時直接 `Resume`，不再 `skip`。
-- 倒數時暫停的第一題同樣會 `make_playable`，恢復播放時立刻出聲。
+1. **`TrackInfo.start_position_ms`**: a per-track start position; the paused handle is opened at that position during prefetch, so switching questions with `Skip` stays within a ≤ 300 ms gap.
+2. **`TrackInfo.skip_leading_silence`**: skips leading silence with ffmpeg `silenceremove` when opening the handle (chained into the same filter graph as loudnorm; it happens during prefetch, adding no delay).
+3. **`TrackInfo.open_early`**: opens the track (paused) as soon as it reaches the front of the queue, without waiting for the current track's last 15 seconds. Every quiz question is cut short, so this is what gets the next question's handle ready before the reveal.
+4. **`Prepare(urls)` RPC**: a synchronous full resolve in the foreground (up to 25 per call, 2 at a time) that reports for each whether it can play plus its metadata (`track`, `artist`, length), writing the info cache (4-hour TTL, up to 256 entries). bot keeps only one `Prepare` in flight per server, so each server uses at most 2 yt-dlp slots and regular requests are never starved.
 
-## bot 狀態與推送（Q20）
+1–3 are cleared once the track starts, so later replays (previous, loop) always start from the beginning. The game uses the regular queue directly: the current track = this question; the next question (with `open_early`) is put at the front of the queue only **at this question's reveal**, and music-server opens it ahead of time and calls `make_playable` right away (Songbird doesn't resolve paused tracks on its own).
 
-- 狀態機在 `bot/src/quiz/`，**純記憶體**。
-- SSE 新增獨立 `quiz` 事件（不塞進 `state`）：每次變化送完整的公開狀態（揭曉前不含正解；作答期間只多了誰已作答；揭曉時保留選項以顯示誰選了什麼），遊戲結束送 `null`。
-- 變更狀態的 API 沿用 `Origin` 檢查與嚴格 JSON 驗證。
+- While answering, the queue holds no next question: if this question's track ends early or fails, no other question's track plays after it (which would put question and audio out of sync).
+- If this question's track ends (`FINISHED`) or fails while answering, the same clip is reopened once per question, and the answer timer keeps running.
+- If this question's track ends during the reveal and music-server starts the next question by itself, it's `Pause`d and held, then `Resume`d when the next question starts, with no `skip`.
+- The first question, paused during the countdown, also gets `make_playable`, so it's audible the moment it resumes.
 
-## 長期戰績（Q19）
+## bot state and push
 
-- 新表 `quiz_player_stats`（每伺服器 × 每使用者）：場數、勝場、總分、答對數／作答數、答對秒數總和、最佳連對。
-- 只記錄 **2 人以上**的對局。
-- 不沿用 `quiz_stats` 名稱：舊 M22 表會被 `legacyUserVersion` 清理流程刪除。
-- 網頁排行榜頁新增「猜歌」分頁。
+- The state machine lives in `bot/src/quiz/`, **in memory only**.
+- SSE has its own `quiz` event (not part of `state`): every change sends the full public state (no answer before the reveal; during answering it adds only who has answered; at the reveal it keeps the choices to show who picked what), and `null` when the game ends.
+- Mutating APIs keep the `Origin` check and strict JSON validation.
 
-## Discord（Q21）
+## Long-term stats
 
-- 開局時在 Now Playing 頻道發「🎵 猜歌開始」訊息（附網頁連結與題庫名稱），結束時編輯同一則訊息為頒獎台。
-- 不新增任何指令。
+- The `quiz_player_stats` table (per server × user): games, wins, total points, correct / answered counts, total seconds for correct answers, best streak.
+- Only games with **2 or more players** are recorded.
+- The web charts page has a "Quiz" tab.
 
-## 網頁（Q25）
+## Discord
 
-- 路由 `/g/:id/quiz`，快捷鍵 `G Z`；首頁「猜歌」卡片（`homeOrder` 新增 `quiz`，預設排在電台旁）與側欄入口；遊戲進行中全站頂部顯示「加入猜歌」橫幅。
-- **沉浸式劇院（2026-12 重構）**：進入 `/g/:id/quiz` 即為無側欄、無播放列的全視窗暗色劇院，涵蓋開局、大廳、對戰、揭曉與結算；`Esc`／左上按鈕回到伺服器首頁。網頁**不提供**道具與出題者模式（bot 端 API 與計分仍保留，見下方 M25b，網頁端不再呼叫）。
-- 作答：鍵盤 `1`～`4`；手機為 2×2 大按鈕；作答階段鎖定全螢幕，播放控制全部停用（個人音量請用 Discord 的使用者音量）。
-- 尊重 `prefers-reduced-motion`（封面模糊轉清晰改為淡入）。
-- 所有新文案同時提供 `en` 與 `zh-TW`。
-- 元件細節見 [`web/DESIGN.md`](../../web/DESIGN.md)「猜歌」。
-- fake backend（`npm --prefix bot run dev:fake`）跑真的引擎：連結貼 `https://example.test/quiz-mix` 會得到一組歌名乾淨的假歌；`/dev/perms?others=1` 讓 Aiko 進語音後，`/dev/quiz?action=join|answer&choice=N|end` 可讓她加入、作答或結束遊戲；`FAKE_QUIZ_FAST=1` 縮短倒數與揭曉（E2E 使用）。
+- When a game starts, a "🎵 Quiz started" message is posted in the Now Playing channel (with a web link and the pool name); when it ends, the same message is edited into the podium.
+- No new commands.
 
-## M25b：博弈骨架與沉浸演出
+## Web
 
-- **題目類型獨立於片段**：
-  - 題目類型：`猜歌名（song）`／`猜歌手（artist）`。兩者的出題資格相同：名稱為高信心即可，歌手可以來自 metadata，也可以是從「歌手 - 歌名」標題乾淨解析出來的（一般 MV 多半沒有 yt-dlp `artist`）。
-  - 猜歌手：同一局每位歌手**最多當一次正解**；候選歌裡已經沒有其他歌手時，才讓歌手重複出現。準備順序也先輪過每位歌手各一首。
-  - 題庫可出的題不到 3 題時，大廳關閉，網頁以 toast 說明原因（猜歌手另有提示，`notice` 事件 `quizNotEnough`）；至少 3 題但不足設定題數時，縮成實際題數照常開局。
-  - 播歌片段維持 `前奏 / 副歌 / 混合`，可自由搭配。
-- **道具**（bot 端保留；2026-12 劇院重構後網頁不再提供）（每人每局各一次，作答前使用，不干擾他人畫面，揭曉時公開）：
-  - **加倍下注（Double Down）**：本題答對 ×2，答錯 −500。
-  - **刪去法（50/50）**：刪掉兩個錯誤選項，本題得分上限 50%。
-  - **連對護盾（Streak Shield）**：本題答錯或超時保留連對數（生存戰改為抵擋 1 次扣血）。
-  - **偷看分布（Crowd Peek）**：顯示當下已作答者的選項比例條（不含正解資訊；越晚用資訊越多但速度分越低）。
-- **出題者模式（DJ-Pick）**（bot 端保留；網頁不再提供）：每位參加者在大廳選一張自己的歌單或收藏，題目輪流出；出題者不能作答自己的題；**有人答對但不是全部答對**時出題者得 500 分（獎勵「難得剛好」的題目）；揭曉時顯示出題者。
-- **沉浸式全螢幕舞台與演出**：已由上方「網頁」的全視窗劇院（`QuizTheater`）取代：整個猜歌流程都在劇院內，不再有收合回側欄的內嵌版。
-  - 瀏覽器端 UI 音效：以 Web Audio API 合成（無外部音檔、不干擾語音播歌、可一鍵靜音），涵蓋鎖定、最後 3 秒滴答、答對升調／連對音效、答錯、道具啟用與頒獎台號角。
-- **賽後深度回顧**：
-  - 「把這局的歌存成歌單」一鍵建立歌單。
-  - 分數走勢折線圖（每題累計分數曲線）、每題回顧明細（最快答對者、答對率、「本局大魔王」標記）與趣味派對稱號（賭神、悲情亞軍、最強出題手等；劇院結算只顯示最快答對／最長連對／全對三項亮點）。
+- Route `/g/:id/quiz`, shortcut `G Z`; a "Quiz" card on the home page (`homeOrder` includes `quiz`, next to radio by default) and a sidebar entry; while a game is running, a "Join quiz" banner shows at the top of every page.
+- **Full-window theater**: `/g/:id/quiz` opens a full-window dark theater without the sidebar or player bar, covering setup, lobby, play, reveal, and results; `Esc` / the top-left button goes back to the server home page.
+- UI sounds are synthesized with the Web Audio API (no audio files, no interference with the voice audio, one-click mute), covering lock-in, the last-3-seconds tick, rising tones for correct answers and streaks, wrong answers, and the podium fanfare.
+- Answering: keyboard `1`–`4`; on phones, big 2×2 buttons; full screen is locked while answering and all playback controls are disabled (use Discord's per-user volume for personal volume).
+- Respects `prefers-reduced-motion` (the blur-to-sharp cover becomes a fade-in).
+- All copy is provided in both `en` and `zh-TW`.
+- See "Quiz" in [`web/DESIGN.md`](../../web/DESIGN.md) for component details.
+- The fake backend (`npm --prefix bot run dev:fake`) runs the real engine: pasting `https://example.test/quiz-mix` gives a set of fake songs with clean titles; after `/dev/perms?others=1` puts Aiko in voice, `/dev/quiz?action=join|answer&choice=N|end` makes her join, answer, or end the game; `FAKE_QUIZ_FAST=1` shortens the countdown and reveal (used by E2E).
 
-## M25c：派對多模式與大廳升級
+## Backend-only features (not in the web console)
 
-- **綜藝大亂鬥（Party Mix）**：每題開播前 1.5 秒隨機抽卡公布本題事件（極限 3 秒 ×1.5、黃金紅利 ×2、二選一賭局答錯 −300、盲聽無提示 +200）。
-- **生存淘汰戰（Survival）**：每人開局 3 顆愛心，答錯或超時扣 1 顆，歸零轉觀戰，撐到最後或完賽最高分者勝出。
-- **紅藍組隊對抗（Team Battle）**：大廳自動／手動分兩隊，隊伍總分對決，作答期間可見隊友狀態，結算頒發隊伍勝負與隊內 MVP。
-- **漸進線索與歌詞填空**：倒數剩 50% 時間自動釋出線索（輕微解霧封面或歌手首字提示，不洩漏正解）；重用 M11/M20 同步歌詞快取推出「歌詞填空題」。
-- **開局與大廳升級**：開局提供一鍵玩法預設卡（經典／大亂鬥／生存戰／紅藍對抗）；大廳內可免解散微調設定與切換隊伍。（出題者模式已延後，不列入預設卡。）
+The `bot` API and scoring support these, but the web console doesn't expose them:
 
-## M25d：即時社交層
+- **Power-ups** (once per player per game, used before answering, invisible to others until the reveal):
+  - **Double Down**: ×2 if correct, −500 if wrong.
+  - **50/50**: removes two wrong choices; the question's score is capped at 50%.
+  - **Streak Shield**: keeps the streak on a wrong answer or timeout.
+  - **Crowd Peek**: shows the share of each choice among players who have answered so far (no answer info; the later it's used, the more it shows but the lower the speed score).
+- **Host mode (DJ-Pick)**: each participant picks one of their own playlists or liked songs in the lobby, and questions take turns between them; you can't answer your own question; when **some but not all** players answer correctly, the question's owner gets 500 points (rewarding "just hard enough" picks); the owner is shown at the reveal. When rebuilding the preparation list, already-prepared songs are excluded by candidate URL (a Spotify track's actual playback URL differs from its candidate URL).
 
-- **浮動表情反應**：對戰與揭曉中可發送快捷表情（🔥 😱 😂 💀 👏 🎵），透過 SSE 節流廣播並於舞台側邊飄過，**觀戰者與已淘汰玩家皆可參與**。
-- **高光播報條**：即時播報關鍵瞬間（高連對、道具逆轉登頂、全軍覆沒等）。
-- **Discord 結算摘要升級**：結算訊息補上趣味稱號與關鍵逆轉摘要。
+## Tests and measurements
 
-## 測試與量測（Q26）
-
-- 單元測試：計分公式、干擾選項產生、歌名信心判定、副歌定位、狀態機各階段轉換、揭曉前 API／SSE 不洩漏正解。
-- fake backend 以 fake timers 實作完整流程；Playwright E2E 跑完整局（大廳 → 作答 → 揭曉 → 結算 → 還原佇列）。
-- music-server 記錄每題 `gap_ms`；bot 記錄大廳準備時間（前 3 題就緒與全部就緒）。
-
-## 交付順序（Q27）
-
-1. ~~M25a（已完成）：music-server 契約、bot `quiz/` 引擎與 API／SSE、web 與 fake backend E2E。~~
-2. ~~M25b（已完成）：猜歌手題型、全視窗劇院、Web Audio 音效、結算亮點與存歌單。~~ 道具、出題者模式、終局逆轉、極限前奏、分數走勢圖、每題回顧與派對稱號延後（見 [`ROADMAP.md`](../ROADMAP.md)「不做或延後」）。
-3. M25c：派對多模式（大亂鬥／生存戰／組隊）＋漸進線索／歌詞填空＋開局預設與大廳升級。
-4. M25d：即時浮動表情反應、高光播報條與 Discord 結算升級。
+- Unit tests: scoring formula, distractor generation, title confidence, chorus location, every state machine transition, and no answer leaking through the API / SSE before the reveal.
+- The fake backend runs the full flow with fake timers; Playwright E2E plays a whole game (lobby → answer → reveal → results → queue restore).
+- music-server records each question's `gap_ms`; bot records lobby preparation time (first 3 ready and all ready).

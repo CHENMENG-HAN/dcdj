@@ -1,6 +1,6 @@
-# Radio (M24)
+# Radio
 
-> A rebuild that replaces the M16 radio removed on 2026-12-01. Implementation: `music-server/src/{player,source}.rs`, `bot/stations.json`, `bot/src/radio/` (`radio.ts` playback and background work, `store.ts` SQLite, `stations.ts` config file), `web/src/ui/{RadioCard,RadioMenu,StationIcon}.tsx`, `web/src/hooks/useRadioStations.ts`, `web/src/lib/radio.ts`
+> Implementation: `music-server/src/{player,source}.rs`, `bot/stations.json`, `bot/src/radio/` (`radio.ts` playback and background work, `store.ts` SQLite, `stations.ts` config file), `web/src/ui/{RadioCard,RadioMenu,StationIcon}.tsx`, `web/src/hooks/useRadioStations.ts`, `web/src/lib/radio.ts`
 > API: `GET /api/radio/stations`, `PUT /api/g/:id/radio` (`{ stationId }`), `DELETE /api/g/:id/radio`; SSE `state.radio = { stationId } | null`.
 > **Smoothness** comes first; "fun" and "immersion" come second. Any feature that would break the performance budget below is not built.
 
@@ -16,24 +16,25 @@ In a Docker deployment, starting each station 10 times, every P50 must be met:
 | Click → UI feedback | ≤ 100 ms | optimistic update, without waiting for HTTP / SSE |
 | Broken track skipped | ≤ 3 s | music-server `TrackError` event time |
 
-## Lessons from the old version (M16)
+## Design principles
 
-The old version was slow because it "waited on yt-dlp in the critical path": a cold start awaited expanding the whole playlist, the first track needed a full extraction on the spot, switching stations waited for the current track to finish, `moveTrack` invalidated prefetching, and every refill took 4+ gRPC round trips. Its complexity came from four sources (radio / playlists / liked songs / others' liked songs), radio state persisted in SQLite, a station management UI, and several layers of concurrency control. The new version removes each of these.
+- **Never wait on yt-dlp in the critical path**: starting a station reads only the pre-built SQLite pool, the opening track is warmed ahead of time, and the next track is prefetched while the current one plays.
+- **One track at a time**: radio never pre-fills the queue or reorders it, so prefetching stays valid and each refill is a single gRPC call.
+- **Keep it small**: one source type (built-in genre stations), radio mode kept only in memory, no station management UI.
 
 ## Scope
 
 - **Built-in genre stations only**: Mandopop, J-pop, K-pop, Western pop, Lo-fi, Chill / Jazz, and Anime — 7 stations.
 - Defined in a static JSON file (`id`, bilingual names, 2–3 colors, a Phosphor icon name, 1–2 YouTube playlist URLs). **No playlists are built in**: the repo ships only `bot/stations.example.json` (the 7 stations' names, colors, icons, and placeholder sources). Deployers copy it, fill in their own playlists, and put it at `bot/stations.json` or point `RADIO_STATIONS_FILE` at it. Without the file, radio is off (the web hides the radio section); if `RADIO_STATIONS_FILE` points to a missing or malformed file, the bot refuses to start. **There is no management UI.**
-- The station pool and blacklist tables use regular migrations (M24). Removing M16 / M22 (the pre-release versions) deleted 3 migrations from the middle of the list (old indexes 9, 14, 15). When `Database` opens and finds the old `radio_stations` table, it uses `legacyUserVersion` to map `user_version` back to the current numbering and, in the same transaction, drops `radio_stations`, `guild_radio`, and `quiz_stats`.
 - Available only in the web console; **no new Discord commands**.
 - Not built: playing playlists / liked songs as radio, a tuner dial UI, Discord announcements, DJ voice links (TTS).
 
 ## Playback model: the virtual tail
 
 - Radio is a per-server **mode** (`state.radio = { stationId } | null`). Turning it on pauses autoplay; turning it off returns to the server's own autoplay setting.
-- Radio tracks are **not pre-loaded into the queue**: only when the queue runs out does the bot put "the next radio track" at the front of the queue (never more than 1), with no more `moveTrack`.
+- Radio tracks are **not pre-loaded into the queue**: only when the queue runs out does the bot put "the next radio track" at the front of the queue (never more than 1).
 - Manually requested tracks enter the queue as usual and take priority; radio resumes when the queue is done.
-- A radio track's `requested_by` is `radio:<station id>` (early M24 history has only `radio`): it's written to history and counts toward top songs, but **not as a requester** (same rule as `autoplay`). The web's history, recently played, and queue show the station name as the requester.
+- A radio track's `requested_by` is `radio:<station id>`: it's written to history and counts toward top songs, but **not as a requester** (same rule as `autoplay`). The web's history, recently played, and queue show the station name as the requester.
 - **Switching stations**: if the current track is a radio track, it's replaced immediately by the new station's opening track (`PLACEMENT_NOW`); if it's a manually requested track, it isn't interrupted and the new station follows it.
 - **Ending**: idle leave, a manual stop, or clearing the queue turns radio off; radio is **not restored** after a bot restart (radio mode lives only in memory).
 - **Permissions**: starting / switching / stopping a station follows the same rules as play and skip (DJ-only when DJ mode is on).
@@ -56,7 +57,7 @@ The old version was slow because it "waited on yt-dlp in the critical path": a c
 
 - **Opening track**: each station always has "the first track for the next start", and the bot calls `Warm` in the background so music-server runs `yt-dlp -j` ahead of time and caches the info (valid within the 4-hour TTL). Starting the station streams the first track without extraction; once the opening track is used, the next one is picked and warmed right away.
 - **Next track**: the station's next track goes to the front of the queue as soon as the current track starts; music-server's existing `prepare_front` fetches its info, then opens a paused handle `PREFETCH_LEAD` before the current track ends.
-- **music-server prefetch improvements** (regular playback benefits too):
+- **music-server prefetching** (shared with regular playback):
   - If the front of the queue changes after prefetching started, it prefetches the new front instead of giving up.
   - Tracks too short for the prefetch lead are prefetched right at the start.
   - When the track length is unknown, it's filled in from the fetched info before scheduling the prefetch.
@@ -69,12 +70,12 @@ The old version was slow because it "waited on yt-dlp in the critical path": a c
 
 ## Web presentation
 
-- The home page gets a "Radio" card row (first by default; `homeOrder` gains `radio`, and sections missing from an old order are appended at the end by both backend and frontend): each station is shown as a color gradient + icon (no external images); click to start, click the playing station again to stop.
+- The home page gets a "Radio" card row (first by default; `homeOrder` includes `radio`, and sections missing from a saved order are appended at the end by both backend and frontend): each station is shown as a color gradient + icon (no external images); click to start, click the playing station again to stop.
 - The right side of the player bar has radio controls: when off, a radio icon button (opens the station menu); when on, a "station icon + name" pill that temporarily replaces the autoplay button (the listener count is already shown by the player bar's avatar stack, so the pill doesn't repeat it); full screen shows the pill too.
 - The station list (`GET /api/radio/stations`) is fetched once per page; while a station is still being prepared, it's fetched again when the window regains focus.
 - While a radio track plays, the full-screen background effect uses the station colors.
 - Starting, switching, and stopping use **optimistic updates**, rolling back with a toast on failure.
-- SSE gains only one small field, `state.radio`; M13 delta updates are not part of this, and measurements will decide whether to pull them forward.
+- SSE carries radio state in one small field, `state.radio`.
 
 ## Measurements
 
