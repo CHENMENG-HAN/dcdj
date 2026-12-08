@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please check `docs/ROADMAP.md` first. Some ideas are already planned, and some are listed as non-goals.
+        Please check `docs/ROADMAP.md` first. Some ideas may already exist or be planned.
   - type: textarea
     id: problem
     attributes:

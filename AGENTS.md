@@ -16,7 +16,7 @@ Single source of instructions for AI coding agents working in this repository (`
 
 Code is the source of truth for detailed API/DB schemas; docs capture architecture, invariants, and cross-service rules:
 
-- `docs/ROADMAP.md` — Product scope, planned milestones, and non-goals (read before planning features).
+- `docs/ROADMAP.md` — Product scope, current features, and planned work (read before planning features).
 - `docs/ARCHITECTURE.md` — Service topology, gRPC/HTTP/SSE overview, SQLite groups, and core rules.
 - `docs/features/` — Focused subsystem specs (`lyrics.md`, `playlists-and-favorites.md`, `room-presence.md`, `charts-and-history.md`, `radio.md`); read the relevant file when touching that feature.
 - `docs/usage.md`, `docs/getting-started/`, `docs/self-hosting/` — English user and self-hosting docs (index: `docs/README.md`); update them when commands, settings, or deployment change. `README.md` and `README.zh-TW.md` stay in sync.

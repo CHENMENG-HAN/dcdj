@@ -20,7 +20,7 @@
 
 These are written in Traditional Chinese.
 
-- [Roadmap](ROADMAP.md): product scope, planned work and non-goals
+- [Roadmap](ROADMAP.md): product scope, current features and planned work
 - [Architecture](ARCHITECTURE.md): how the services fit together, and the rules across them
 - Feature specs: [lyrics](features/lyrics.md), [playlists and liked songs](features/playlists-and-favorites.md), [room presence](features/room-presence.md), [charts and history](features/charts-and-history.md), [radio](features/radio.md), [music quiz](features/quiz.md)
 - [Web design system](../web/DESIGN.md)
