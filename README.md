@@ -46,7 +46,7 @@
 You need:
 
 - A machine that stays on, with [Docker](docs/self-hosting/install.md#what-you-need): a home server, a NAS, a Raspberry Pi 4/5 or a desktop with Docker Desktop.
-- A Discord bot token. [Create one in five minutes](docs/getting-started/discord-setup.md).
+- A Discord bot token. [Create a bot in the Discord Developer Portal and copy its token](docs/getting-started/discord-setup.md) (about 5 minutes).
 
 > [!TIP]
 > dcdj runs best at home. Some audio sites refuse data-center IP addresses, so songs may not play from a cloud server. See the [FAQ](docs/faq.md#songs-fail-with-confirm-youre-not-a-bot-what-can-i-do).
@@ -73,7 +73,7 @@ curl.exe -fsSL https://raw.githubusercontent.com/CHENMENG-HAN/dcdj/main/.env.exa
 notepad .env
 ```
 
-Paste your bot token after `DISCORD_TOKEN=` and save. That is the only setting you need. Then start dcdj and check it, with the same commands on every platform:
+Paste your bot token after `DISCORD_TOKEN=` and save. You get the token on your application's **Bot** page in the [Developer Portal](https://discord.com/developers/applications), with **Reset Token**. That is the only setting you need. Then start dcdj and check it, with the same commands on every platform:
 
 ```sh
 docker compose up -d
